@@ -1,10 +1,11 @@
-// import { Router, type Request, type Response } from "express";
-// import { auth } from "../middleware/authMiddleware.js";
+import { Router, type Request, type Response } from "express";
+import { auth } from "../middleware/authMiddleware.js";
+import { handleStudentRegistration, processQRCode } from "../controllers/qrController.js";
 
-// const qrRouter = Router();
+const qrRouter = Router();
 
-// // admin/staff verifies token
-// qrRouter.put('/:token', auth, processQRCode);
-// qrRouter.post('/', handleParticipantRegistration)
+// admin/staff verifies token
+qrRouter.get('/scan', auth, processQRCode);
+qrRouter.post('/getQR', handleStudentRegistration)
 
-// export default qrRouter;
+export default qrRouter;

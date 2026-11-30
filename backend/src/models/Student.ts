@@ -1,7 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import { pool } from "../config/database.js";
 
-export interface ParticipantRow extends RowDataPacket {
+export interface StudentRow extends RowDataPacket {
 	studentNumber: number
 	firstName: string
 	middleName: string
@@ -9,22 +9,22 @@ export interface ParticipantRow extends RowDataPacket {
 	email: string
 }
 
-export const ParticipantModel = {
-	async get(studentNumber: number, firstName: string, middleName: string, surname: string, email: string): Promise<ParticipantRow | undefined> {
-		const [result] = await pool.execute<ParticipantRow[]>(
+export const StudentModel = {
+	async get(studentNumber: number, firstName: string, middleName: string, surname: string, email: string): Promise<StudentRow | undefined> {
+		const [result] = await pool.execute<StudentRow[]>(
 			`SELECT 
 				UPPER(student_number) AS studentNumber,
 				UPPER(first_name) AS firstName,
 				UPPER(middle_name) AS middleName,
 				UPPER(surname),
 				UPPER(email)
-			FROM participants
+			FROM students
 			WHERE 
-				studentNumber = ? AND
-				firstName = ? AND
-				middleName = ? AND
-				surname = ? AND
-				email = ?`,
+				UPPER(student_number) = ? AND
+				UPPER(first_name) = ? AND
+				UPPER(middle_name) = ? AND
+				UPPER(surname) = ? AND
+				UPPER(email) = ?`,
 			[studentNumber, firstName, middleName, surname, email]);
 		return result[0];
 	}

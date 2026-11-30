@@ -32,6 +32,21 @@ export const Event = {
             [eventId]
         )
         return result[0]
+    },
+
+    async getByName(name: string): Promise<EventRow | undefined> {
+        const [result] = await pool.execute<EventRow[]>(
+            `SELECT * FROM events WHERE name = ?`,
+            [name]
+        )
+        return result[0]
+    },
+
+    async getIncomingEventNames(): Promise<string[]> {
+        const [result] = await pool.execute<EventRow[]>(
+            `SELECT name FROM events WHERE start_date > NOW();`
+        )
+        return result.map(r => r.name);
     }
 }
 

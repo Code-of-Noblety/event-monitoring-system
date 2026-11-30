@@ -9,3 +9,8 @@ export function frontendPath(dir: string | undefined = undefined) {
 	if (!dir) return path.join(projectRoot, '..', 'frontend')
 	return path.join(projectRoot, '..', 'frontend', dir) 
 }
+
+export function testPath(dir: string | undefined = undefined) {
+	if (!dir) return path.join(projectRoot, '..', 'testing')
+	return path.join(projectRoot, '..', 'testing', dir)
+}

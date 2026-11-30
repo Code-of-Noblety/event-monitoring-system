@@ -25,14 +25,7 @@ CREATE TABLE IF NOT EXISTS `events` (
   FOREIGN KEY (`admin_id`) REFERENCES `users`(`user_id`)
 );
 
-CREATE TABLE IF NOT EXISTS `staffs` (
-  `user_id` int NOT NULL,
-  `event_id` int NOT NULL,
-  FOREIGN KEY (`user_id`) REFERENCES `users`(`user_id`),
-  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`)
-);
-
-CREATE TABLE IF NOT EXISTS `participants` (
+CREATE TABLE IF NOT EXISTS `students` (
   `student_number` int NOT NULL,
   `first_name` VARCHAR(50) NOT NULL,
   `middle_name` VARCHAR(50),
@@ -41,10 +34,21 @@ CREATE TABLE IF NOT EXISTS `participants` (
   PRIMARY KEY (`student_number`)
 );
 
-CREATE TABLE IF NOT EXISTS `event_participants` (
+CREATE TABLE IF NOT EXISTS `event_attendees` (
   `event_id` int NOT NULL,
   `student_number` int NOT NULL,
-  FOREIGN KEY (`student_number`) REFERENCES `participants`(`student_number`),
+  FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`),
   FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`)
+);
+
+CREATE TABLE IF NOT EXISTS `qr_tokens` (
+  `token` CHAR(64),
+  `event_id` int NOT null,
+  `student_number` int NOT NULL,
+  
+  FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`),
+  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`),
+
+  PRIMARY KEY (`token`)
 );
 

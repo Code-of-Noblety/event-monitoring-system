@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { auth } from "../middleware/authMiddleware.js";
 import { Event } from "../models/Event.js";
-import { createEvent } from "../controllers/eventController.js";
+import { createEvent, getIncomingEvents } from "../controllers/eventController.js";
 
 const eventsRouter = Router();
 
 eventsRouter.post('/', auth, createEvent)
+eventsRouter.get('/get-event-names', getIncomingEvents)
 
 // eventsRouter.get('/:eventId{/*abc}', auth, async (req, res, next) => {
 //     const userId = req.userToken.uid;
