@@ -2,7 +2,6 @@ import { type Request, type Response } from "express"
 import { frontendPath } from "../utils/pathHelper.js";
 
 export function accessMainPage(req: Request, res: Response) {
-	if (!req.authenticated) return res.redirect('/login');
 	res.sendFile(frontendPath("main.html"));
 }
 

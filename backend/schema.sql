@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS `students` (
   `middle_name` VARCHAR(50),
   `surname` VARCHAR(50) NOT NULL,
   `email` VARCHAR(254) NOT NULL,
+  `year_level` int DEFAULT NULL,
+  `section` VARCHAR(50) DEFAULT NULL
   PRIMARY KEY (`student_number`)
 );
 
@@ -38,7 +40,9 @@ CREATE TABLE IF NOT EXISTS `event_attendees` (
   `event_id` int NOT NULL,
   `student_number` int NOT NULL,
   FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`),
-  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`)
+  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`),
+
+  CONSTRAINT `unique_event_attendee` UNIQUE (`event_id`, `student_number`)
 );
 
 CREATE TABLE IF NOT EXISTS `qr_tokens` (

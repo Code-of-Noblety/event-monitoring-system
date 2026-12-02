@@ -15,3 +15,18 @@ export function auth(req: Request, res: Response, next: NextFunction) {
 	req.authenticated = true;
     return next()
 }
+
+export function webAuth(req: Request, res: Response, next: NextFunction) {
+    if (!req.authenticated) return res.status(401).redirect('/login');
+    return next();
+}
+
+export function apiAuth(req: Request, res: Response, next: NextFunction) {
+    if (!req.authenticated) return res.status(401).json({message: "Unauthorized."});
+    return next();
+}
+
+export function apiAdminAuth(req: Request, res: Response, next: NextFunction) {
+    if (req.userToken.role !== 'admin') return res.status(403).json({message: "Please request for admin role for this request"});
+    return next();
+}

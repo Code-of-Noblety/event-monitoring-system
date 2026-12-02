@@ -2,9 +2,6 @@ import type { Request, Response } from "express";
 import { Event } from "../models/Event.js";
 
 export async function createEvent(req: Request, res: Response) {
-    if (!req.userToken) return res.status(400).json({message: "Unknown user. Please relogin."});
-    if (req.userToken.role !== 'admin') return res.status(400).json({message: "Please request for admin role to create events"});
-
     const admin_id = req.userToken.uid
     const name = req.body.name
     const description = req.body.description
@@ -19,7 +16,7 @@ export async function createEvent(req: Request, res: Response) {
 }
 
 // for now doesnt take into account if its past event or incoming
-export async function getIncomingEvents(req: Request, res: Response) {
+export async function getUpcomingEvents(req: Request, res: Response) {
     const events = await Event.getIncomingEventNames();
     res.json({events: events});
 }

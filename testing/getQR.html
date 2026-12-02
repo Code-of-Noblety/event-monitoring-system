@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Document</title>
+</head>
+<body>
+	<h1>Get QR of the event</h1>
+	<form id="qr-form">
+		<label for="student-number">Student number: </label>
+		<input type="number" name="student-number" required>
+
+		<br>
+		<label for="lname">Surname: </label>
+		<input type="text" name="lname" required>
+
+		<br>
+		<label for="fname">First name: </label>
+		<input type="text" name="fname" required>
+
+		<br>
+		<label for="mname">Middle name: </label>
+		<input type="text" name="mname" required>
+
+		<br>
+		<label for="email">Email: (Use CvSU gmail)</label>
+		<input type="email" name="email" required>
+
+		<br>
+		<label for="event">Select event</label>
+		<select name="event" id="event-select">
+			<option value="">--Please choose an option--</option>
+		</select>
+
+		<button type="submit">Get QR</button>
+	</form>
+	<div>
+		<img id="qr-image" alt="Generated QR code">
+	</div>
+
+	<script>
+		const form = document.getElementById('qr-form')
+		const eventSelect = document.getElementById('event-select')
+		const qrImgContainer = document.getElementById('qr-image')
+
+		async function processForm(e) {
+			if (e.preventDefault) e.preventDefault();
+			
+			const response = await fetch("/api/qr/get", {
+				method: "POST",
+				headers: {'Content-Type': 'application/json'},
+				body: JSON.stringify(Object.fromEntries(new FormData(e.target)))
+			});
+
+			if (!response.ok) {
+				const result = await response.json();
+				return alert(result.message)
+			}
+
+			const blob = await response.blob();
+			const imgURL = URL.createObjectURL(blob);
+			qrImgContainer.src = imgURL;
+
+			return false;
+		}
+		
+		async function onPageLoad(e) {
+			const response = await fetch("/api/events/get-upcoming-event-names");
+			const result = await response.json();
+			if (!result.events) {
+				alert("getting event names unsuccessful")
+			}
+
+			for (const e of result.events) {
+				const option = new Option(e, e);
+				eventSelect.add(option);
+			}
+		}
+
+		form.addEventListener('submit', processForm)
+		window.addEventListener('load', onPageLoad)
+	</script>
+</body>
+</html>

@@ -15,18 +15,19 @@ interface StudentEntry {
 }
 
 export async function processQRCode(req: Request, res: Response) {
-	if (!req.authenticated) return res.status(400).json({ message: "Unauthorized access" });
-	const token = req.body.qrData;
+	const token = req.body.qrCodeText;
+	const eventName = req.body.eventName;
 
 	if (!token || typeof token !== "string") return res.status(400).json({ message: "Invalid token" });
 
-  	const qrEntry = await QRToken.get(token);
+  	const qrEntry = await QRToken.get(token, true);
 	if (!qrEntry) return res.status(400).json({ message: "Invalid token" });
+	if (qrEntry.eventName !== eventName) return res.status(400).json({ message: `Events mismatched. Chosen ${eventName}, received ${qrEntry.eventName}` })
 
-	const attendance = EventAttendeeModel.create(qrEntry.eventId, qrEntry.studentNumber);
-	if (!attendance) return res.status(400).json({ message: "FAILED TO CREATE ATTENDANCE ENTRY."});
+	const attendance = await EventAttendeeModel.create(qrEntry.eventId, qrEntry.studentNumber);
+	if (!attendance) return res.status(400).json({ message: "Attendance already checked."});
 
-  	res.json({ message: "Attendance success" });
+  	res.status(200).json({ message: "Attendance success" });
 }
 
 export async function handleStudentRegistration(req: Request, res: Response) {
@@ -36,7 +37,7 @@ export async function handleStudentRegistration(req: Request, res: Response) {
 		surname: b["lname"].toUpperCase(),
 		firstName: b["fname"].toUpperCase(),
 		middleName: b["mname"].toUpperCase(),
-		email: b["email"].toUpperCase(),
+		email: b["email"].toLowerCase(),
 		eventName: b["event"]
 	};
 

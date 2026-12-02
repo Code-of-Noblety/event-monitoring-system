@@ -4,7 +4,8 @@ import { pool } from "../config/database.js";
 export interface QRRow extends RowDataPacket {
     token: string,
     eventId: number,
-    studentNumber: number
+    studentNumber: number,
+    eventName?: string
 }
 
 export const QRToken = {
@@ -22,11 +23,23 @@ export const QRToken = {
         return result.affectedRows !== 0;
 	},
     
-    async get(token: string): Promise<QRRow | undefined> {
-        const [result] = await pool.execute<QRRow[]>(
-            `SELECT * FROM qr_tokens WHERE token = ?`,
-            [token]
-        )
+    async get(token: string, getEventName: boolean): Promise<QRRow | undefined> {
+        let result
+        if (getEventName) {
+            [result] = await pool.execute<QRRow[]>(
+                `SELECT q.token, q.event_id AS eventId, q.student_number AS studentNumber, e.name as eventName
+                FROM qr_tokens AS q
+                JOIN events AS e
+                    ON q.event_id = e.event_id
+                WHERE token = ?`,
+                [token]
+            )
+        } else {            
+            [result] = await pool.execute<QRRow[]>(
+                `SELECT token, event_id as eventId, student_number as studentNumber FROM qr_tokens WHERE token = ?`,
+                [token]
+            )
+        }
         return result[0]
     },
 }
