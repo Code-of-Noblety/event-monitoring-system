@@ -19,8 +19,8 @@ CREATE TABLE IF NOT EXISTS `events` (
   `admin_id` int NOT NULL,
   `name` varchar(200) NOT NULL UNIQUE,
   `description` varchar(200) DEFAULT NULL UNIQUE,
-  `start_date` TIMESTAMP NOT NULL,
-  `end_date` TIMESTAMP NOT NULL,
+  `start_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `end_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`event_id`),
   FOREIGN KEY (`admin_id`) REFERENCES `users`(`user_id`)
 );

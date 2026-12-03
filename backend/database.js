@@ -3,7 +3,7 @@ import 'dotenv/config';
 
 const pool = mysql.createPool({
     host: "localhost",
-    user: "event_user",
+    user: process.env.USER,
     password: process.env.DB_PASSWORD,
     database: "event_attendance_system",
 }).promise();

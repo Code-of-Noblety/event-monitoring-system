@@ -1,41 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Login</title>
-
-	<style>
-		.hide {
-			display: none;
-		}
-	</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wifi Login</title>
+  <!-- CSS file (with the login section pasted at the bottom) -->
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-	<form id="custom-form" action="/login" method="post">
-		<div class="container">
-			<h1>Login</h1>
-			<hr>
-			
-			<p id="form-message" style="background-color: rgb(255,150,150); padding: 0.5rem;"></p>
-		
-			<label for="username-email"><b>Username/Email</b></label>
-			<input type="text" placeholder="Enter Username or Email" name="username-email" id="username-email" required>
-			<br>
 
-			<label for="password"><b>Password</b></label>
-			<input type="password" placeholder="Enter Password" name="password" id="password" required>
-			<br>
+<body class="login-page">
 
-			<hr>
-			<button type="submit">Login</button>
-		</div>
+  <div class="login-card">
 
-		<div>
-			<p>No account yet? <a href="/register">Register</a>.</p>
-		</div>
-	</form>
+    <!-- LEFT SIDE -->
+    <div class="left">
+      <p class="login-logo">ALLIANCE OF COMPUTER SCIENTISTS</p>
 
-	<script src="form_submission.js"></script>
+      <div class="tree">
+        <div class="star"></div>
+        <div class="top"></div>
+        <div class="middle"></div>
+        <div class="bottom"></div>
+        <div class="trunk"></div>
+      </div>
+
+      <p class="login-small">©Cavite State University<br>Bacoor Campus</p>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right">
+      <h1>Login</h1>
+
+      <label for="username">Username or Email </label>
+      <input type="text" id="username" placeholder="Enter your username">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter your password">
+
+      <a href="#" class="forgot">Forgot Password?</a>
+
+      <button>Login</button>
+
+      <p class="center">Don't have an account?<br><a href="#">Register Now</a></p>
+      <p class="center"><a href="#">Terms and Services</a></p>
+    </div>
+
+  </div>
+
 </body>
 </html>

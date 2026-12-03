@@ -92,7 +92,7 @@ app.post('/register', auth, authGuard, async (req, res) => {
     
     const insertToDb = await registerUser(user);
     if (!insertToDb) return res.status(400).send({message: "Username or email already exists."}); // name or email already exists
-    const fetchedUser = fetchUser(username); 
+    const fetchedUser = await fetchUser(username); 
     
     const token = jwt.sign({uid: fetchedUser.user_id, role: fetchedUser.role}, process.env.JWT_SECRET_KEY, { expiresIn: "1d" });
     res.cookie("token", token, {

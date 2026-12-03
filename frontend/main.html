@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Alliance Of Computer Scientists Dashboard</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="styles.css">
+
 
   <script>
     function logout() {
@@ -13,194 +14,911 @@
           window.location.href = response.url;
         }
       })
-    } 
+    }
   </script>
 </head>
 <body>
 
-  <!-- ========== 1. SIDEBAR (left menu) ========== -->
+  <!-- ========== SIDEBAR ========== -->
   <aside class="sidebar">
     <div class="brand">
-  <img src="/cat.jpg" alt="Alliance Logo" class="logo">
-
-  <div class="brand-text">
-    <h2>Alliance Of Computer Scientists</h2>
-    <small>BACOOR CAMPUS</small>
-  </div>
-</div>
+      <img src="cat.jpg" alt="Alliance Logo" class="logo">
+      <div class="brand-text">
+        <h2>Alliance Of Computer Scientists</h2>
+        <small>BACOOR CAMPUS</small>
+      </div>
+    </div>
 
     <p class="menu-title">COMPUTER SCIENTISTS ORGANIZATIONS</p>
 
     <nav class="menu">
-      <a href="#" class="active">▦ Overview</a>
-      <a href="#">📅 Events</a>
-      <a href="#">👥 Students</a>
-      <a href="#">🎟️ Registrations <span class="badge">16</span></a>
-      <a href="#">📈 Reports</a>
+      <a href="#" class="active" data-tab="overview" onclick="showTab('overview')">▦ Overview</a>
+      <a href="#" data-tab="events" onclick="showTab('events')">📅 Events</a>
+      <a href="#" data-tab="students" onclick="showTab('students')">👥 Students</a>
+      <a href="#" data-tab="registrations" onclick="showTab('registrations')">🎟️ Registrations <span class="badge" id="reg-badge">0</span></a>
+      <a href="#" data-tab="certificates" onclick="showTab('certificates')">🎓 Certificates</a>
     </nav>
 
     <div class="sidebar-bottom">
       <a href="#" class="settings">⚙️ Settings</a>
       <div class="user">
-        <div class="avatar">OS</div>
+        <div class="avatar">ACS</div>
         <div>
-          <strong>Student Affairs</strong><br>
+          <strong>ACS Officers</strong><br>
           <small>Alliance of Computer Scientists</small>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- ========== 2. MAIN AREA (everything on the right) ========== -->
+  <!-- ========== MAIN ========== -->
   <div class="main">
 
-    <!-- Top bar -->
     <header class="topbar">
       <div>
-        <h2>Overview</h2>
-        <small>Tuesday, September 24</small>
+        <h2 id="page-name">Overview</h2>
+        <small id="today-date"></small>
       </div>
       <div class="topbar-right">
-        <input type="text" placeholder="🔍 Search students or org">
-        <button class="bell">🔔</button>
-        <button class="btn-blue">Create event →</button>
+        <input type="text" id="global-search" placeholder="🔍 Search students" oninput="globalSearch()">
+        <button class="btn-blue" onclick="openEventForm(0)">Create event →</button>
         <button class="btn-blue" onclick="logout()">Log out</button>
       </div>
     </header>
 
     <main class="content">
 
-      <!-- Page title + time buttons -->
-      <p class="blue-text">Live operations</p>
-      <div class="page-title">
-        <div>
-          <h1>ACS events overview</h1>
-          <p>Monitor student registrations and attendance in real time.</p>
+      <!-- ################ OVERVIEW ################ -->
+      <div class="tab active" id="tab-overview">
+        <p class="blue-text">Live operations</p>
+        <div class="page-title">
+          <div>
+            <h1>ACS events overview</h1>
+            <p>Monitor student registrations and attendance in real time.</p>
+          </div>
         </div>
-        <div class="time-buttons">
-          <button class="selected">Today</button>
-          <button>7 days</button>
-          <button>30 days</button>
-        </div>
+
+        <section class="stats">
+          <div class="card stat"><p>Total registrations</p><h3 id="ov-total">0</h3><small>current event</small></div>
+          <div class="card stat"><p>Checked in</p><h3 id="ov-present">0</h3><small id="ov-rate">0% attendance</small></div>
+          <div class="card stat"><p>Awaiting arrival</p><h3 id="ov-wait">0</h3><small>of registrations</small></div>
+          <div class="card stat"><p>Total students</p><h3 id="ov-students">0</h3><small id="ov-events">0 events</small></div>
+        </section>
+
+        <section class="two-columns">
+          <div class="card">
+            <div class="card-header">
+              <h3>Registrations per event</h3>
+              <p>Number of students registered in each event</p>
+            </div>
+            <div class="chart" id="ov-chart"></div>
+          </div>
+
+          <div class="live">
+            <span class="live-tag" id="ov-tag">LIVE NOW</span>
+            <h3 id="ov-name">No event</h3>
+            <p id="ov-info"></p>
+            <h1><span id="ov-pct">0</span>% <small>checked in</small></h1>
+            <div class="progress"><div class="progress-fill" id="ov-fill" style="width: 0%"></div></div>
+            <p id="ov-count">0 / 0</p>
+            <div class="mini-stats">
+              <div><strong id="ov-m-present">0</strong><br><small>Present</small></div>
+              <div><strong id="ov-m-absent">0</strong><br><small>Absent</small></div>
+              <div><strong id="ov-m-wait">0</strong><br><small>Awaiting</small></div>
+            </div>
+            <button class="btn-white" onclick="openAttendance()">Open attendance →</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h3>Recent registrations</h3>
+            <p>Students registered in the current event</p>
+          </div>
+          <table>
+            <thead><tr><th>STUDENT</th><th>YEAR / SECTION</th><th>CHECK-IN TIME</th><th>STATUS</th></tr></thead>
+            <tbody id="ov-recent"></tbody>
+          </table>
+        </section>
       </div>
 
-      <!-- ===== Four stat cards ===== -->
-      <section class="stats">
-        <div class="card stat">
-          <span class="green-text">+14.2%</span>
-          <p>Total registrations</p>
-          <h3>428</h3>
-          <small>vs last event</small>
-        </div>
-        <div class="card stat">
-          <span class="green-text">+9.4%</span>
-          <p>Checked in</p>
-          <h3>312</h3>
-          <small>72.9% attendance</small>
-        </div>
-        <div class="card stat">
-          <span class="gray-text">27.1%</span>
-          <p>Awaiting arrival</p>
-          <h3>116</h3>
-          <small>of registrations</small>
-        </div>
-        <div class="card stat">
-          <span class="green-text">+18</span>
-          <p>Student IDs scanned</p>
-          <h3>54</h3>
-          <small>in the last hour</small>
-        </div>
-      </section>
-
-      <!-- ===== Chart + Live event card (side by side) ===== -->
-      <section class="two-columns">
-
-        <!-- Chart card: each bar's height is set with style="height: __%" -->
-        <div class="card">
-          <div class="card-header">
-            <h3>Attendance overview</h3>
-            <p>Hourly check-ins for the Student Leaders' Assembly</p>
-          </div>
-          <div class="chart">
-            <div class="bar-group"><div class="bar" style="height: 15%"></div><span>8 AM</span></div>
-            <div class="bar-group"><div class="bar" style="height: 25%"></div><span>9 AM</span></div>
-            <div class="bar-group"><div class="bar" style="height: 35%"></div><span>10 AM</span></div>
-            <div class="bar-group"><div class="bar" style="height: 50%"></div><span>11 AM</span></div>
-            <div class="bar-group"><div class="bar" style="height: 65%"></div><span>12 PM</span></div>
-            <div class="bar-group"><div class="bar" style="height: 80%"></div><span>1 PM</span></div>
-            <div class="bar-group"><div class="bar" style="height: 90%"></div><span>2 PM</span></div>
-          </div>
-        </div>
-
-        <!-- Live event card (dark blue) -->
-        <div class="live">
-          <span class="live-tag">LIVE NOW</span>
-          <h3>Computer Scientists General Assembly 2025</h3>
-          <p>📅 Sep 24, 2025 &nbsp; 📍 CvSU Bacoor Campus</p>
-
-          <h1>73% <small>checked in</small></h1>
-          <!-- The outer box is the track, the inner box is the progress -->
-          <div class="progress"><div class="progress-fill"></div></div>
-          <p>312 / 428</p>
-
-          <div class="mini-stats">
-            <div><strong>34</strong><br><small>Students</small></div>
-            <div><strong>18</strong><br><small>Officers/Committees</small></div>
-            <div><strong>3</strong><br><small>CHECK-IN DESKS</small></div>
-          </div>
-
-          <button class="btn-white">Open live monitor →</button>
-        </div>  
-      </section>
-
-      <!-- ===== Recent registrations table ===== -->
-      <section class="card">
-        <div class="card-header table-header">
+      <!-- ################ EVENTS ################ -->
+      <div class="tab" id="tab-events">
+        <p class="blue-text">Event management</p>
+        <div class="page-title">
           <div>
-            <h3>Recent registrations</h3>
-            <p>Latest student activity across campus organizations</p>
+            <h1>Events</h1>
+            <p>Add, edit, delete, view and manage events.</p>
           </div>
-          <button class="btn-outline">⬇ Export</button>
+          <button class="btn-blue big" onclick="openEventForm(0)">+ Add event</button>
         </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>STUDENT</th>
-              <th>STATUS</th>
-              <th>CHECK-IN TIME</th>
-              <th>STATUS</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Miguel Perez</strong><br><small>202310284@cvsu.edu.ph</small></td>
-              <td>Regular</td>
-              <td>09:42 AM</td>
-              <td><span class="status checked">● Checked in</span></td>
-            </tr>
-            <tr>
-              <td><strong>Andrea Cruz</strong><br><small>202210517@cvsu.edu.ph</small></td>
-              <td>Regular</td>
-              <td>09:38 AM</td>
-              <td><span class="status checked">● Checked in</span></td>
-            </tr>
-            <tr>
-              <td><strong>Joshua Navarro</strong><br><small>202310091@cvsu.edu.ph</small></td>
-              <td>Irregular</td>
-              <td>09:31 AM</td>
-              <td><span class="status checked">● Checked in</span></td>
-            </tr>
-            <tr>
-              <td><strong>Katrina Bautista</strong><br><small>202210866@cvsu.edu.ph</small></td>
-              <td>Regular</td>
-              <td>—</td>
-              <td><span class="status waiting">● Not arrived</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+        <section class="card space">
+          <div class="toolbar">
+            <input type="text" id="event-search" placeholder="Search events" oninput="renderEvents()">
+            <select id="event-filter" onchange="renderEvents()">
+              <option value="All">All events</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Ongoing">Ongoing</option>
+              <option value="Completed">Past (Completed)</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>EVENT</th><th>DATE</th><th>VENUE</th><th>STATUS</th><th>REGISTERED</th><th>ACTIONS</th></tr></thead>
+            <tbody id="event-body"></tbody>
+          </table>
+        </section>
+
+        <h3 class="section-title">Calendar of activities</h3>
+        <section class="card">
+          <div class="cal-head">
+            <button onclick="changeMonth(-1)">← Prev</button>
+            <h3 id="cal-title"></h3>
+            <button onclick="changeMonth(1)">Next →</button>
+          </div>
+          <div class="calendar" id="calendar"></div>
+        </section>
+      </div>
+
+      <!-- ################ STUDENTS ################ -->
+      <div class="tab" id="tab-students">
+        <p class="blue-text">Student records</p>
+        <div class="page-title">
+          <div>
+            <h1>Students masterlist</h1>
+            <p>Add student records, search, filter by year level and manage information.</p>
+          </div>
+          <button class="btn-blue big" onclick="openStudentForm('')">+ Add student</button>
+        </div>
+
+        <section class="card">
+          <div class="toolbar">
+            <input type="text" id="student-search" placeholder="Search name, number or section" oninput="renderStudents()">
+            <select id="student-year" onchange="renderStudents()">
+              <option value="all">All year levels</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+            <select id="student-section" onchange="renderStudents()"></select>
+            <span class="grow" id="student-count"></span>
+          </div>
+          <table>
+            <thead><tr><th>STUDENT NO.</th><th>LAST NAME</th><th>GIVEN NAME</th><th>MIDDLE NAME</th><th>YEAR</th><th>SECTION</th><th>ACTIONS</th></tr></thead>
+            <tbody id="student-body"></tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- ################ REGISTRATIONS / ATTENDANCE ################ -->
+      <div class="tab" id="tab-registrations">
+        <p class="blue-text">Attendance monitoring</p>
+        <div class="page-title">
+          <div>
+            <h1>Registrations</h1>
+            <p>Register students and record attendance manually.</p>
+          </div>
+        </div>
+
+        <section class="card space">
+          <div class="toolbar">
+            <label>Event:</label>
+            <select id="reg-event" onchange="renderRegistrations()"></select>
+          </div>
+        </section>
+
+        <section class="stats">
+          <div class="card stat plain"><p>Registered</p><h3 id="st-reg">0</h3></div>
+          <div class="card stat plain"><p>Present</p><h3 id="st-present">0</h3></div>
+          <div class="card stat plain"><p>Absent</p><h3 id="st-absent">0</h3></div>
+          <div class="card stat plain"><p>Attendance rate</p><h3 id="st-rate">0%</h3></div>
+        </section>
+
+        <section class="card">
+          <div class="toolbar">
+            <select id="reg-pick"></select>
+            <button class="btn-blue big" onclick="registerStudent()">Register student</button>
+            <input type="text" id="att-no" placeholder="Student no. (walk-in / scan)">
+            <button class="btn-blue big" onclick="markByNumber()">Mark present</button>
+          </div>
+          <table>
+            <thead><tr><th>STUDENT NO.</th><th>LAST NAME</th><th>GIVEN NAME</th><th>MIDDLE NAME</th><th>YEAR</th><th>SECTION</th><th>STATUS</th><th>TIME</th><th>ACTIONS</th></tr></thead>
+            <tbody id="reg-body"></tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- ################ CERTIFICATES ################ -->
+      <div class="tab" id="tab-certificates">
+        <p class="blue-text">Electronic certificates</p>
+        <div class="page-title">
+          <div>
+            <h1>Certificates</h1>
+            <p>Attendance report and certificates for participants who attended.</p>
+          </div>
+        </div>
+
+        <section class="card space">
+          <div class="toolbar">
+            <label>Event:</label>
+            <select id="cert-event" onchange="renderCertificates()"></select>
+            <input type="text" id="sign-name" value="Juan Dela Cruz" oninput="renderCertificates()" placeholder="Signatory name">
+            <input type="text" id="sign-title" value="ACS President" oninput="renderCertificates()" placeholder="Signatory title">
+          </div>
+          <div class="card-header" id="cert-report"></div>
+          <div class="toolbar">
+            <button class="btn-blue big" onclick="printCerts('all')">⬇ Download all (PDF)</button>
+            <button class="btn-blue big" onclick="sendCerts('Sent')">✉ Send to all present</button>
+          </div>
+          <table>
+            <thead><tr><th>PARTICIPANT</th><th>SECTION</th><th>TIME IN</th><th>CERTIFICATE</th><th>ACTIONS</th></tr></thead>
+            <tbody id="cert-body"></tbody>
+          </table>
+        </section>
+
+        <h3 class="section-title">Certificate preview</h3>
+        <section class="card"><div class="cert-wrap" id="cert-preview"></div></section>
+      </div>
+
     </main>
   </div>
+
+  <!-- Pop-up window used by all forms -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="modal-title"></h3><button onclick="closeModal()">✕</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Hidden area used when printing certificates -->
+  <div id="print-area"></div>
+
+  <script>
+    // ================= DATA =================
+    var events = [];
+    var students = [];
+    var reg = {};          // reg[eventId] = list of {no, status, time, sent}
+    var calYear = 2025;
+    var calMonth = 8;      // 0 = January, so 8 = September
+
+    function r(no, status, time) {
+      return { no: no, status: status, time: time || "", sent: "" };
+    }
+
+    function load() {
+      var saved = localStorage.getItem("acs-data");
+      if (saved) {
+        var d = JSON.parse(saved);
+        events = d.events; students = d.students; reg = d.reg;
+        return;
+      }
+      // Sample data (first time only)
+      events = [
+        { id: 1, name: "Freshmen Orientation", date: "2025-08-15", venue: "Gymnasium", status: "Completed", desc: "Welcome program for new students.",
+          feedback: [{ who: "Joshua Navarro", rating: 4, text: "Helpful for new students." }] },
+        { id: 2, name: "Programming Workshop", date: "2025-09-05", venue: "Computer Lab 2", status: "Completed", desc: "Hands-on coding session.",
+          feedback: [{ who: "Carlo Mendoza", rating: 5, text: "Easy to follow." }, { who: "Bea Ramos", rating: 3, text: "Needed more time." }] },
+        { id: 3, name: "General Assembly 2025", date: "2025-09-24", venue: "CvSU Bacoor Campus", status: "Ongoing", desc: "Annual assembly of ACS members.", feedback: [] },
+        { id: 4, name: "Hackathon 2025", date: "2025-10-10", venue: "Computer Lab 1", status: "Upcoming", desc: "24-hour coding competition.", feedback: [] }
+      ];
+      students = [
+        { no: "202510012", last: "Ramos", given: "Bea", middle: "Lopez", year: 1, section: "BSCS 1-1" },
+        { no: "202510045", last: "Santos", given: "Paolo", middle: "Reyes", year: 1, section: "BSCS 1-1" },
+        { no: "202410133", last: "Mendoza", given: "Carlo", middle: "Aquino", year: 2, section: "BSCS 2-1" },
+        { no: "202410158", last: "Villanueva", given: "Trisha", middle: "Gomez", year: 2, section: "BSCS 2-1" },
+        { no: "202310284", last: "Perez", given: "Miguel", middle: "Torres", year: 3, section: "BSCS 3-1" },
+        { no: "202310091", last: "Navarro", given: "Joshua", middle: "Castillo", year: 3, section: "BSCS 3-1" },
+        { no: "202210517", last: "Cruz", given: "Andrea", middle: "Santos", year: 4, section: "BSCS 4-1" },
+        { no: "202210866", last: "Bautista", given: "Katrina", middle: "Ramos", year: 4, section: "BSCS 4-1" }
+      ];
+      reg = {
+        1: [r("202510012", "Present", "09:10 AM"), r("202510045", "Present", "09:15 AM"), r("202310091", "Absent")],
+        2: [r("202510012", "Present", "01:05 PM"), r("202410133", "Present", "01:00 PM"), r("202410158", "Absent")],
+        3: [r("202310284", "Present", "09:42 AM"), r("202210517", "Present", "09:38 AM"), r("202310091", "Present", "09:31 AM"), r("202210866", "Registered")],
+        4: [r("202310284", "Registered"), r("202410133", "Registered")]
+      };
+    }
+
+    function save() {
+      localStorage.setItem("acs-data", JSON.stringify({ events: events, students: students, reg: reg }));
+    }
+
+    // ================= SMALL HELPERS =================
+    function $(id) { return document.getElementById(id); }
+
+    function esc(text) {
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function yearName(y) {
+      var names = ["", "1st Year", "2nd Year", "3rd Year", "4th Year"];
+      return names[y];
+    }
+
+    function formatDate(d) {
+      return new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function fullName(s) {
+      var mid = s.middle ? s.middle.charAt(0) + ". " : "";
+      return s.given + " " + mid + s.last;
+    }
+
+    function findStudent(no) {
+      for (var i = 0; i < students.length; i++) {
+        if (students[i].no == no) { return students[i]; }
+      }
+      return null;
+    }
+
+    function findEvent(id) {
+      for (var i = 0; i < events.length; i++) {
+        if (events[i].id == id) { return events[i]; }
+      }
+      return null;
+    }
+
+    function countStatus(eventId, status) {
+      var list = reg[eventId] || [];
+      var count = 0;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].status == status) { count++; }
+      }
+      return count;
+    }
+
+    function currentEvent() {
+      for (var i = 0; i < events.length; i++) {
+        if (events[i].status == "Ongoing") { return events[i]; }
+      }
+      return events[0] || null;
+    }
+
+    function statusClass(status) {
+      if (status == "Present") { return "status checked"; }
+      if (status == "Absent") { return "status absent"; }
+      return "status waiting";
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // ================= TABS / SEARCH =================
+    function showTab(name) {
+      var tabs = document.getElementsByClassName("tab");
+      for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove("active"); }
+      var links = document.querySelectorAll(".menu a");
+      for (var j = 0; j < links.length; j++) {
+        links[j].classList.remove("active");
+        if (links[j].getAttribute("data-tab") == name) { links[j].classList.add("active"); }
+      }
+      $("tab-" + name).classList.add("active");
+      var titles = { overview: "Overview", events: "Events", students: "Students", registrations: "Registrations", certificates: "Certificates" };
+      $("page-name").textContent = titles[name];
+    }
+
+    // Typing in the top search bar jumps to Students tab and filters
+    function globalSearch() {
+      $("student-search").value = $("global-search").value;
+      showTab("students");
+      renderStudents();
+    }
+
+    function openAttendance() {
+      var ev = currentEvent();
+      if (ev) { $("reg-event").value = ev.id; }
+      showTab("registrations");
+      renderRegistrations();
+    }
+
+    // ================= MODAL =================
+    function openModal(title, html) {
+      $("modal-title").textContent = title;
+      $("modal-body").innerHTML = html;
+      $("modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      $("modal").classList.add("hidden");
+    }
+
+    // ================= OVERVIEW =================
+    function renderOverview() {
+      var ev = currentEvent();
+      var total = 0, present = 0, absent = 0, wait = 0;
+      if (ev) {
+        total = (reg[ev.id] || []).length;
+        present = countStatus(ev.id, "Present");
+        absent = countStatus(ev.id, "Absent");
+        wait = countStatus(ev.id, "Registered");
+      }
+      var pct = total ? Math.round(present / total * 100) : 0;
+
+      $("ov-total").textContent = total;
+      $("ov-present").textContent = present;
+      $("ov-rate").textContent = pct + "% attendance";
+      $("ov-wait").textContent = wait;
+      $("ov-students").textContent = students.length;
+      $("ov-events").textContent = events.length + " events";
+
+      $("ov-tag").textContent = ev && ev.status == "Ongoing" ? "LIVE NOW" : (ev ? ev.status.toUpperCase() : "NO EVENT");
+      $("ov-name").textContent = ev ? ev.name : "No event yet";
+      $("ov-info").textContent = ev ? "📅 " + formatDate(ev.date) + "   📍 " + ev.venue : "";
+      $("ov-pct").textContent = pct;
+      $("ov-fill").style.width = pct + "%";
+      $("ov-count").textContent = present + " / " + total;
+      $("ov-m-present").textContent = present;
+      $("ov-m-absent").textContent = absent;
+      $("ov-m-wait").textContent = wait;
+
+      // bar chart
+      var max = 1;
+      for (var i = 0; i < events.length; i++) {
+        var n = (reg[events[i].id] || []).length;
+        if (n > max) { max = n; }
+      }
+      var chart = "";
+      for (var j = 0; j < events.length; j++) {
+        var count = (reg[events[j].id] || []).length;
+        chart += '<div class="bar-group"><div class="bar" title="' + count + ' registered" style="height: ' + (count / max * 100) + '%"></div><span>' + esc(events[j].name.substring(0, 10)) + '</span></div>';
+      }
+      $("ov-chart").innerHTML = chart;
+
+      // recent registrations
+      var rows = "";
+      var list = ev ? (reg[ev.id] || []) : [];
+      for (var k = 0; k < list.length && k < 5; k++) {
+        var s = findStudent(list[k].no);
+        if (!s) { continue; }
+        rows += '<tr><td><strong>' + esc(fullName(s)) + '</strong><br><small>' + esc(s.no) + '@cvsu.edu.ph</small></td>' +
+          '<td>' + yearName(s.year) + ' / ' + esc(s.section) + '</td><td>' + (list[k].time || "—") + '</td>' +
+          '<td><span class="' + statusClass(list[k].status) + '">● ' + list[k].status + '</span></td></tr>';
+      }
+      $("ov-recent").innerHTML = rows || '<tr><td colspan="4">No registrations yet.</td></tr>';
+    }
+
+    // ================= EVENTS =================
+    function renderEvents() {
+      var q = $("event-search").value.toLowerCase();
+      var filter = $("event-filter").value;
+      var rows = "";
+      for (var i = 0; i < events.length; i++) {
+        var e = events[i];
+        if (filter != "All" && e.status != filter) { continue; }
+        if ((e.name + e.venue).toLowerCase().indexOf(q) == -1) { continue; }
+        rows += '<tr><td><strong>' + esc(e.name) + '</strong></td><td>' + formatDate(e.date) + '</td><td>' + esc(e.venue) + '</td>' +
+          '<td>' + e.status + '</td><td>' + (reg[e.id] || []).length + '</td>' +
+          '<td class="actions">' +
+          '<button class="btn-small" onclick="viewEvent(' + e.id + ')">View</button>' +
+          '<button class="btn-small" onclick="openEventForm(' + e.id + ')">Edit</button>' +
+          '<button class="btn-small btn-red" onclick="deleteEvent(' + e.id + ')">Delete</button></td></tr>';
+      }
+      $("event-body").innerHTML = rows || '<tr><td colspan="6">No events found.</td></tr>';
+    }
+
+    function openEventForm(id) {
+      var e = id ? findEvent(id) : { name: "", date: "", venue: "", status: "Upcoming", desc: "" };
+      var statuses = ["Upcoming", "Ongoing", "Completed"];
+      var options = "";
+      for (var i = 0; i < statuses.length; i++) {
+        options += '<option' + (e.status == statuses[i] ? ' selected' : '') + '>' + statuses[i] + '</option>';
+      }
+      var html = '<div class="form">' +
+        '<label>Event name</label><input id="ev-name" value="' + esc(e.name) + '">' +
+        '<label>Date</label><input id="ev-date" type="date" value="' + e.date + '">' +
+        '<label>Venue</label><input id="ev-venue" value="' + esc(e.venue) + '">' +
+        '<label>Status</label><select id="ev-status">' + options + '</select>' +
+        '<label>Description</label><textarea id="ev-desc" rows="3">' + esc(e.desc) + '</textarea>' +
+        '<button class="btn-blue" onclick="saveEvent(' + id + ')">Save event</button></div>';
+      openModal(id ? "Edit event" : "Add event", html);
+    }
+
+    function saveEvent(id) {
+      var name = $("ev-name").value.trim();
+      var date = $("ev-date").value;
+      if (name == "" || date == "") { alert("Please enter the event name and date."); return; }
+
+      var e;
+      var oldStatus = "";
+      if (id) {
+        e = findEvent(id);
+        oldStatus = e.status;
+      } else {
+        id = events.length ? events[events.length - 1].id + 1 : 1;
+        e = { id: id, feedback: [] };
+        events.push(e);
+        reg[id] = [];
+      }
+      e.name = name;
+      e.date = date;
+      e.venue = $("ev-venue").value.trim();
+      e.status = $("ev-status").value;
+      e.desc = $("ev-desc").value.trim();
+
+      // When an event becomes Completed, certificates are queued automatically
+      if (e.status == "Completed" && oldStatus != "Completed") { queueCerts(id); }
+
+      save(); closeModal(); renderAll();
+    }
+
+    function deleteEvent(id) {
+      if (!confirm("Delete this event and its registrations?")) { return; }
+      for (var i = 0; i < events.length; i++) {
+        if (events[i].id == id) { events.splice(i, 1); break; }
+      }
+      delete reg[id];
+      save(); renderAll();
+    }
+
+    function viewEvent(id) {
+      var e = findEvent(id);
+      var total = (reg[id] || []).length;
+      var present = countStatus(id, "Present");
+      var sum = 0;
+      var comments = "";
+      for (var i = 0; i < e.feedback.length; i++) {
+        sum += e.feedback[i].rating;
+        comments += '<div class="comment"><strong>' + esc(e.feedback[i].who) + '</strong> <span class="stars">' +
+          "★".repeat(e.feedback[i].rating) + "☆".repeat(5 - e.feedback[i].rating) + '</span><br>' + esc(e.feedback[i].text) + '</div>';
+      }
+      var avg = e.feedback.length ? (sum / e.feedback.length).toFixed(1) + " / 5" : "No ratings yet";
+      var html = '<p><strong>Date:</strong> ' + formatDate(e.date) + '<br><strong>Venue:</strong> ' + esc(e.venue) +
+        '<br><strong>Status:</strong> ' + e.status + '<br><strong>Registered:</strong> ' + total +
+        '<br><strong>Present:</strong> ' + present + '<br><strong>Average rating:</strong> ' + avg + '</p>' +
+        '<p>' + esc(e.desc) + '</p><h4 style="margin-top:14px">Feedback</h4>' + (comments || '<p><small>No feedback yet.</small></p>') +
+        '<div class="form"><label>Add feedback</label><input id="fb-name" placeholder="Student name">' +
+        '<select id="fb-rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>' +
+        '<input id="fb-text" placeholder="Comment" style="margin-top:8px">' +
+        '<button class="btn-blue" onclick="addFeedback(' + id + ')">Submit feedback</button></div>';
+      openModal(e.name, html);
+    }
+
+    function addFeedback(id) {
+      var who = $("fb-name").value.trim();
+      if (who == "") { alert("Please enter a name."); return; }
+      findEvent(id).feedback.push({ who: who, rating: Number($("fb-rating").value), text: $("fb-text").value.trim() });
+      save(); viewEvent(id);
+    }
+
+    // Calendar
+    function changeMonth(step) {
+      calMonth += step;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      var names = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      var html = "";
+      for (var i = 0; i < 7; i++) { html += '<div class="dow">' + names[i] + '</div>'; }
+
+      var firstDay = new Date(calYear, calMonth, 1).getDay();
+      var totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+      for (var b = 0; b < firstDay; b++) { html += '<div class="day"></div>'; }
+
+      for (var day = 1; day <= totalDays; day++) {
+        var key = calYear + "-" + String(calMonth + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        var chips = "";
+        for (var k = 0; k < events.length; k++) {
+          if (events[k].date == key) { chips += '<span class="event">' + esc(events[k].name) + '</span>'; }
+        }
+        html += '<div class="day"><strong>' + day + '</strong>' + chips + '</div>';
+      }
+      $("cal-title").textContent = new Date(calYear, calMonth, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      $("calendar").innerHTML = html;
+    }
+
+    // ================= STUDENTS =================
+    function renderStudents() {
+      var q = $("student-search").value.toLowerCase();
+      var year = $("student-year").value;
+
+      // build the section dropdown from the data
+      var sections = [];
+      for (var i = 0; i < students.length; i++) {
+        if (sections.indexOf(students[i].section) == -1) { sections.push(students[i].section); }
+      }
+      sections.sort();
+      var section = $("student-section").value;
+      if (sections.indexOf(section) == -1) { section = "all"; }
+      var opts = '<option value="all">All sections</option>';
+      for (var j = 0; j < sections.length; j++) { opts += '<option>' + esc(sections[j]) + '</option>'; }
+      $("student-section").innerHTML = opts;
+      $("student-section").value = section;
+
+      // filter
+      var shown = [];
+      for (var k = 0; k < students.length; k++) {
+        var s = students[k];
+        var text = (s.no + s.last + s.given + s.middle + s.section).toLowerCase();
+        if (text.indexOf(q) == -1) { continue; }
+        if (year != "all" && s.year != year) { continue; }
+        if (section != "all" && s.section != section) { continue; }
+        shown.push(s);
+      }
+      shown.sort(function (a, b) { return (a.section + a.last).localeCompare(b.section + b.last); });
+
+      var rows = "";
+      for (var m = 0; m < shown.length; m++) {
+        var t = shown[m];
+        rows += '<tr><td>' + esc(t.no) + '</td><td><strong>' + esc(t.last) + '</strong></td><td>' + esc(t.given) + '</td><td>' + esc(t.middle) + '</td>' +
+          '<td>' + yearName(t.year) + '</td><td>' + esc(t.section) + '</td><td class="actions">' +
+          '<button class="btn-small" onclick="openStudentForm(\'' + t.no + '\')">Edit</button>' +
+          '<button class="btn-small btn-red" onclick="deleteStudent(\'' + t.no + '\')">Delete</button></td></tr>';
+      }
+      $("student-body").innerHTML = rows || '<tr><td colspan="7">No students found.</td></tr>';
+      $("student-count").textContent = shown.length + " of " + students.length + " students";
+    }
+
+    function openStudentForm(no) {
+      var s = no ? findStudent(no) : { no: "", last: "", given: "", middle: "", year: 1, section: "" };
+      var years = "";
+      for (var y = 1; y <= 4; y++) {
+        years += '<option value="' + y + '"' + (s.year == y ? ' selected' : '') + '>' + yearName(y) + '</option>';
+      }
+      var html = '<div class="form">' +
+        '<label>Student number</label><input id="s-no" value="' + esc(s.no) + '">' +
+        '<label>Last name</label><input id="s-last" value="' + esc(s.last) + '">' +
+        '<label>Given name</label><input id="s-given" value="' + esc(s.given) + '">' +
+        '<label>Middle name</label><input id="s-middle" value="' + esc(s.middle) + '">' +
+        '<label>Year level</label><select id="s-year">' + years + '</select>' +
+        '<label>Section</label><input id="s-section" value="' + esc(s.section) + '" placeholder="e.g. BSCS 1-1">' +
+        '<button class="btn-blue" onclick="saveStudent(\'' + no + '\')">Save student</button></div>';
+      openModal(no ? "Edit student" : "Add student", html);
+    }
+
+    function saveStudent(oldNo) {
+      var no = $("s-no").value.trim();
+      var last = $("s-last").value.trim();
+      var given = $("s-given").value.trim();
+      if (no == "" || last == "" || given == "") { alert("Student number, last name and given name are required."); return; }
+      if (no != oldNo && findStudent(no)) { alert("That student number already exists."); return; }
+
+      var s = oldNo ? findStudent(oldNo) : null;
+      if (!s) { s = {}; students.push(s); }
+      s.no = no; s.last = last; s.given = given;
+      s.middle = $("s-middle").value.trim();
+      s.year = Number($("s-year").value);
+      s.section = $("s-section").value.trim();
+
+      // if the student number changed, update the registrations too
+      if (oldNo && oldNo != no) {
+        for (var id in reg) {
+          for (var i = 0; i < reg[id].length; i++) {
+            if (reg[id][i].no == oldNo) { reg[id][i].no = no; }
+          }
+        }
+      }
+      save(); closeModal(); renderAll();
+    }
+
+    function deleteStudent(no) {
+      if (!confirm("Delete this student and their registrations?")) { return; }
+      for (var i = 0; i < students.length; i++) {
+        if (students[i].no == no) { students.splice(i, 1); break; }
+      }
+      for (var id in reg) {
+        var kept = [];
+        for (var j = 0; j < reg[id].length; j++) {
+          if (reg[id][j].no != no) { kept.push(reg[id][j]); }
+        }
+        reg[id] = kept;
+      }
+      save(); renderAll();
+    }
+
+    // ================= REGISTRATIONS / ATTENDANCE =================
+    function findReg(eventId, no) {
+      var list = reg[eventId] || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].no == no) { return list[i]; }
+      }
+      return null;
+    }
+
+    function renderRegistrations() {
+      var id = $("reg-event").value;
+      var list = reg[id] || [];
+      var present = countStatus(id, "Present");
+      var pct = list.length ? Math.round(present / list.length * 100) : 0;
+      $("st-reg").textContent = list.length;
+      $("st-present").textContent = present;
+      $("st-absent").textContent = countStatus(id, "Absent");
+      $("st-rate").textContent = pct + "%";
+
+      // dropdown of students who are not registered yet
+      var pick = '<option value="">Select student to register...</option>';
+      for (var i = 0; i < students.length; i++) {
+        if (!findReg(id, students[i].no)) {
+          pick += '<option value="' + students[i].no + '">' + esc(students[i].no + " - " + students[i].last + ", " + students[i].given) + '</option>';
+        }
+      }
+      $("reg-pick").innerHTML = pick;
+
+      var rows = "";
+      for (var j = 0; j < list.length; j++) {
+        var s = findStudent(list[j].no);
+        if (!s) { continue; }
+        var n = "'" + s.no + "'";
+        rows += '<tr><td>' + esc(s.no) + '</td><td><strong>' + esc(s.last) + '</strong></td><td>' + esc(s.given) + '</td><td>' + esc(s.middle) + '</td>' +
+          '<td>' + yearName(s.year) + '</td><td>' + esc(s.section) + '</td>' +
+          '<td><span class="' + statusClass(list[j].status) + '">● ' + list[j].status + '</span></td><td>' + (list[j].time || "—") + '</td>' +
+          '<td class="actions">' +
+          '<button class="btn-small btn-green" onclick="setStatus(' + id + ',' + n + ',\'Present\')">Present</button>' +
+          '<button class="btn-small btn-red" onclick="setStatus(' + id + ',' + n + ',\'Absent\')">Absent</button>' +
+          '<button class="btn-small" onclick="removeReg(' + id + ',' + n + ')">Remove</button></td></tr>';
+      }
+      $("reg-body").innerHTML = rows || '<tr><td colspan="9">No participants registered for this event yet.</td></tr>';
+    }
+
+    function registerStudent() {
+      var id = $("reg-event").value;
+      var no = $("reg-pick").value;
+      if (!id || no == "") { alert("Select an event and a student first."); return; }
+      reg[id].push(r(no, "Registered"));
+      save(); renderAll();
+    }
+
+    function setStatus(id, no, status) {
+      var item = findReg(id, no);
+      item.status = status;
+      item.time = status == "Present" ? nowTime() : "";
+      save(); renderAll();
+    }
+
+    function removeReg(id, no) {
+      var kept = [];
+      for (var i = 0; i < reg[id].length; i++) {
+        if (reg[id][i].no != no) { kept.push(reg[id][i]); }
+      }
+      reg[id] = kept;
+      save(); renderAll();
+    }
+
+    // Type or scan a student number to mark them present (adds walk-ins)
+    function markByNumber() {
+      var id = $("reg-event").value;
+      var no = $("att-no").value.trim();
+      if (!id) { alert("Please add an event first."); return; }
+      if (!findStudent(no)) { alert("Student number not found. Add the student in the Students tab first."); return; }
+      var item = findReg(id, no);
+      if (!item) { item = r(no, "Registered"); reg[id].push(item); }
+      item.status = "Present";
+      item.time = nowTime();
+      $("att-no").value = "";
+      save(); renderAll();
+    }
+
+    // ================= CERTIFICATES =================
+    function renderCertificates() {
+      var id = $("cert-event").value;
+      var ev = findEvent(id);
+      if (!ev) {
+        $("cert-report").innerHTML = "No event selected.";
+        $("cert-body").innerHTML = ""; $("cert-preview").innerHTML = "";
+        return;
+      }
+      var total = (reg[id] || []).length;
+      var present = countStatus(id, "Present");
+      var pct = total ? Math.round(present / total * 100) : 0;
+      $("cert-report").innerHTML = '<h3>Attendance report: ' + esc(ev.name) + '</h3><p>' + formatDate(ev.date) + ' • ' + esc(ev.venue) +
+        '<br>Registered: <strong>' + total + '</strong> &nbsp; Present: <strong>' + present + '</strong> &nbsp; Absent: <strong>' +
+        countStatus(id, "Absent") + '</strong> &nbsp; Awaiting: <strong>' + countStatus(id, "Registered") +
+        '</strong> &nbsp; Attendance rate: <strong>' + pct + '%</strong></p>';
+
+      var rows = "";
+      var first = "";
+      var list = reg[id] || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].status != "Present") { continue; }
+        var s = findStudent(list[i].no);
+        if (!s) { continue; }
+        if (first == "") { first = s.no; }
+        var sent = list[i].sent || "Not sent";
+        var cls = sent == "Sent" ? "status checked" : (sent == "Queued" ? "status queued" : "status waiting");
+        rows += '<tr><td><strong>' + esc(fullName(s)) + '</strong><br><small>' + esc(s.no) + '@cvsu.edu.ph</small></td><td>' + esc(s.section) + '</td>' +
+          '<td>' + list[i].time + '</td><td><span class="' + cls + '">● ' + sent + '</span></td><td class="actions">' +
+          '<button class="btn-small" onclick="previewCert(\'' + s.no + '\')">Preview</button>' +
+          '<button class="btn-small" onclick="printCerts(\'' + s.no + '\')">Download</button></td></tr>';
+      }
+      $("cert-body").innerHTML = rows || '<tr><td colspan="5">No participants marked present yet.</td></tr>';
+      previewCert(first);
+    }
+
+    function certificateHTML(s, ev) {
+      return '<div class="certificate">' +
+        '<div class="cert-org">ALLIANCE OF COMPUTER SCIENTISTS • BACOOR CAMPUS</div>' +
+        '<div class="cert-title">Certificate of Participation</div>' +
+        '<div>This certificate is proudly presented to</div>' +
+        '<div class="cert-name">' + esc(fullName(s)) + '</div>' +
+        '<div>for actively participating in</div>' +
+        '<div><strong style="font-size:22px">' + esc(ev.name) + '</strong></div>' +
+        '<div>held on ' + formatDate(ev.date) + ' at ' + esc(ev.venue) + '</div>' +
+        '<div class="cert-sign"><strong>' + esc($("sign-name").value) + '</strong><br><small>' + esc($("sign-title").value) + '</small></div></div>';
+    }
+
+    function previewCert(no) {
+      var ev = findEvent($("cert-event").value);
+      var s = findStudent(no);
+      $("cert-preview").innerHTML = (ev && s) ? certificateHTML(s, ev) : '<p>No present participants to preview.</p>';
+    }
+
+    // Opens the print window - choose "Save as PDF" to download
+    function printCerts(no) {
+      var id = $("cert-event").value;
+      var ev = findEvent(id);
+      var html = "";
+      var list = reg[id] || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].status != "Present") { continue; }
+        if (no != "all" && list[i].no != no) { continue; }
+        html += certificateHTML(findStudent(list[i].no), ev);
+      }
+      if (html == "") { alert("No present participants to print."); return; }
+      $("print-area").innerHTML = html;
+      window.print();
+    }
+
+    // Marks certificates as "Queued" (automatic) or "Sent" (button).
+    // NOTE: a real email needs a backend. Call it here, for example:
+    // fetch('/send-certificates', {method: 'POST', body: JSON.stringify({eventId: id})})
+    function sendCerts(status) {
+      var id = $("cert-event").value;
+      var list = reg[id] || [];
+      var count = 0;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].status == "Present") { list[i].sent = status; count++; }
+      }
+      save(); renderCertificates();
+      if (status == "Sent") { alert("Certificates marked as sent to " + count + " participant(s)."); }
+    }
+
+    function queueCerts(id) {
+      var list = reg[id] || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].status == "Present" && list[i].sent == "") { list[i].sent = "Queued"; }
+      }
+    }
+
+    // ================= START =================
+    function fillEventSelects() {
+      var ids = ["reg-event", "cert-event"];
+      for (var k = 0; k < ids.length; k++) {
+        var sel = $(ids[k]);
+        var old = sel.value;
+        var html = "";
+        for (var i = 0; i < events.length; i++) {
+          html += '<option value="' + events[i].id + '">' + esc(events[i].name) + ' (' + formatDate(events[i].date) + ')</option>';
+        }
+        sel.innerHTML = html;
+        if (old && findEvent(old)) {
+          sel.value = old;
+        } else if (currentEvent()) {
+          sel.value = currentEvent().id;
+        }
+      }
+    }
+
+    function renderAll() {
+      var total = 0;
+      for (var id in reg) { total += reg[id].length; }
+      $("reg-badge").textContent = total;
+      fillEventSelects();
+      renderOverview();
+      renderEvents();
+      renderCalendar();
+      renderStudents();
+      renderRegistrations();
+      renderCertificates();
+    }
+
+    $("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    load();
+    renderAll();
+  </script>
 </body>
 </html>
