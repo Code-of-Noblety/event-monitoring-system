@@ -1,0 +1,82 @@
+/* =====================================================
+   11. REGISTER PAGE STUDENTS (added)
+   Everything is scoped with body.register-page / .login-card
+   so it does NOT change the dashboard styles above.
+   ===================================================== */
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #b3b7b4;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  background-color: white;
+  width: 100%;
+  max-width: 400px;
+  padding: 25px;
+  border: 2px solid green;
+  border-radius: 8px;
+}
+
+h1 {
+  text-align: center;
+  color: green;
+}
+
+h2 {
+  text-align: center;
+}
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid gray;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 10px;
+  background-color: green;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: darkgreen;
+}
+
+.error {
+  color: red;
+  font-size: 13px;
+  margin: 3px 0 0 0;
+}
+
+#qrcode {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+#info {
+  text-align: center;
+}
