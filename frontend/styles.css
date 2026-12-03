@@ -959,16 +959,21 @@ select { min-width: 200px; }
 
 
 /* =====================================================
-   10. LOGIN PAGE  (added)
+   10. LOGIN + REGISTER PAGES
+   Replace your old section 10 with this one.
+   Used by login.html and register.html.
    Everything is scoped with body.login-page / .login-card
    so it does NOT change the dashboard styles above.
    ===================================================== */
 
 /* Page background and centering */
 body.login-page {
-  background: #2f5848;
+  background: #979897;
   color: white;
+  font-family: Arial, sans-serif;
+  margin: 0;
   height: 100vh;
+  display: flex;
   flex-direction: row;          /* keeps it centered on small screens */
   justify-content: center;
   align-items: center;
@@ -979,14 +984,15 @@ body.login-page {
   display: flex;
   width: 900px;
   height: 520px;
-  background: #3a6755;
+  background: #6f7171;
   border-radius: 30px;
   overflow: hidden;
 }
 
-/* ----- Left side ----- */
+/* ----- White side ----- */
 .login-card .left {
   width: 55%;
+  box-sizing: border-box;
   background: white;
   color: #333;
   padding: 25px;
@@ -995,12 +1001,19 @@ body.login-page {
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
+  animation: slideFromRight 0.7s ease;   /* comes from the register side */
+}
+
+/* On the register page the white side is on the right */
+.register-card .left {
+  border-radius: 200px 0 0 200px;
+  animation: slideFromLeft 0.7s ease;    /* comes from the login side */
 }
 
 .login-card .login-logo {
   align-self: flex-start;
   font-size: 12px;
-  color: #2a7bb8;
+  color: #171718;
 }
 
 .login-card .login-small {
@@ -1009,55 +1022,34 @@ body.login-page {
   color: #333;
 }
 
-/* ----- Christmas tree ----- */
-.login-card .tree {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* ----- Campus picture ----- */
+.login-card .campus-photo {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;       /* crops the picture so it is not stretched */
+  border-radius: 20px;
+  background-color: #dfe8e3;
 }
 
-.login-card .tree .top {
-  border-left: 40px solid transparent;
-  border-right: 40px solid transparent;
-  border-bottom: 55px solid #2a5f46;
-}
-
-.login-card .tree .middle {
-  border-left: 60px solid transparent;
-  border-right: 60px solid transparent;
-  border-bottom: 65px solid #2f6b4f;
-}
-
-.login-card .tree .bottom {
-  border-left: 80px solid transparent;
-  border-right: 80px solid transparent;
-  border-bottom: 75px solid #36775a;
-}
-
-.login-card .tree .trunk {
-  width: 20px;
-  height: 25px;
-  background: #3b3552;
-}
-
-.login-card .tree .star {
-  width: 16px;
-  height: 16px;
-  background: #f4c542;
-  border-radius: 50%;
-}
-
-/* ----- Right side (form) ----- */
+/* ----- Form side ----- */
 .login-card .right {
   width: 45%;
+  box-sizing: border-box;
   padding: 60px 50px 60px 70px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  animation: fadeIn 0.4s ease 0.3s both;
+}
+
+/* register form is on the left, so the padding is flipped */
+.register-card .right {
+  padding: 30px 70px 30px 50px;
 }
 
 .login-card h1 {
   font-size: 32px;
+  margin-top: 0;
   margin-bottom: 15px;
 }
 
@@ -1081,7 +1073,7 @@ body.login-page {
 }
 
 .login-card a {
-  color: #8fcfc8;
+  color: #f1f4f4;
 }
 
 .login-card .forgot {
@@ -1097,6 +1089,7 @@ body.login-page {
   background: #6aa9a4;
   color: white;
   font-size: 14px;
+  cursor: pointer;
 }
 
 .login-card button:hover {
@@ -1109,15 +1102,44 @@ body.login-page {
   margin-top: 18px;
 }
 
+/* messages */
+.login-card .error {
+  color: #ffb4a8;
+  font-size: 12px;
+  margin: 0 0 10px 0;
+}
+
+.login-card .success {
+  color: #bdf0d0;
+  font-size: 12px;
+  margin: 0 0 10px 0;
+}
+
+/* ----- Slide animations (so changing pages still looks like a slide) ----- */
+@keyframes slideFromRight {
+  from { transform: translateX(81.8182%); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes slideFromLeft {
+  from { transform: translateX(-81.8182%); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 /* =====================================================
-   11. REGISTER PAGE  (added)
+   11. REGISTER PAGE STUDENTS (added)
    Everything is scoped with body.register-page / .login-card
    so it does NOT change the dashboard styles above.
    ===================================================== */
 
 body {
   font-family: Arial, sans-serif;
-  background-color: #e8f5e9;
+  background-color: #b3b7b4;
   margin: 0;
   padding: 20px;
   min-height: 100vh;

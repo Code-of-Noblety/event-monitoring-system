@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Login</title>
-  <!-- CSS file (with the login section pasted at the bottom) -->
+  <!-- CSS file (with the login/register section pasted at the bottom) -->
   <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -16,13 +16,7 @@
     <div class="left">
       <p class="login-logo">ALLIANCE OF COMPUTER SCIENTISTS</p>
 
-      <div class="tree">
-        <div class="star"></div>
-        <div class="top"></div>
-        <div class="middle"></div>
-        <div class="bottom"></div>
-        <div class="trunk"></div>
-      </div>
+      <img class="campus-photo" src="campus.jpg" alt="Cavite State University Bacoor Campus">
 
       <p class="login-small">©Cavite State University<br>Bacoor Campus</p>
     </div>
@@ -30,6 +24,8 @@
     <!-- RIGHT SIDE -->
     <div class="right">
       <h1>Login</h1>
+
+      <p class="success" id="loginMessage"></p>
 
       <label for="username">Username or Email </label>
       <input type="text" id="username" placeholder="Enter your username">
@@ -39,13 +35,24 @@
 
       <a href="#" class="forgot">Forgot Password?</a>
 
-      <button>Login</button>
+      <button type="button">Login</button>
 
-      <p class="center">Don't have an account?<br><a href="#">Register Now</a></p>
+      <p class="center">Don't have an account?<br><a href="admin_register.html">Register Now</a></p>
       <p class="center"><a href="#">Terms and Services</a></p>
     </div>
 
   </div>
+
+  <script>
+    // if the admin just registered, show a message and fill in the username
+    var params = new URLSearchParams(window.location.search);
+    var newUser = params.get("username");
+
+    if (newUser) {
+      document.getElementById("username").value = newUser;
+      document.getElementById("loginMessage").innerText = "Account created! Please login.";
+    }
+  </script>
 
 </body>
 </html>
