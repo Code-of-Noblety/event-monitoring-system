@@ -6,7 +6,15 @@
   <title>Alliance Of Computer Scientists Dashboard</title>
   <link rel="stylesheet" href="/styles.css">
 
-  <script src="/logout.js"></script>
+  <script>
+    function logout() {
+      fetch('/logout', {method: "POST"}).then(response => {
+        if (response.redirected) {
+          window.location.href = response.url;
+        }
+      })
+    } 
+  </script>
 </head>
 <body>
 
