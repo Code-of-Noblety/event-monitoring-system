@@ -11,8 +11,6 @@
    7. Live Card
    8. Table
    9. Responsive Design
-   10. Login Page
-   11. Register Page Students
    ========================================================== */
 
 
@@ -956,3 +954,36 @@ select { min-width: 200px; }
 
 .hidden { display: none !important; }
 
+
+/* Year heading (1st Year, 2nd Year...) */
+.year-heading {
+  font-size: 22px;
+  margin: 28px 0 14px;
+  color: #0f1f47;
+}
+
+.year-heading small {
+  font-size: 14px;
+  font-weight: normal;
+  margin-left: 8px;
+}
+
+/* Section bar on top of each section table */
+.group-title small {
+  color: #aab6d3;
+  font-weight: normal;
+  margin-left: 10px;
+}
+
+/* The table card sits right under the section bar */
+.group .card {
+  border-radius: 0 0 10px 10px;
+}
+
+/* Hint text inside the import window */
+.import-note {
+  font-size: 14px;
+  color: #6b7894;
+  line-height: 1.5;
+  margin-top: 8px;
+}

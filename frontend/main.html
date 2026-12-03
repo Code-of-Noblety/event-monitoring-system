@@ -166,12 +166,15 @@
         <div class="page-title">
           <div>
             <h1>Students masterlist</h1>
-            <p>Add student records, search, filter by year level and manage information.</p>
+            <p>Add student records, import a section's masterlist from Excel, search and filter by year level.</p>
           </div>
-          <button class="btn-blue big" onclick="openStudentForm('')">+ Add student</button>
+          <div>
+            <button class="btn-blue big" onclick="openImportForm()">⬆ Import Excel</button>
+            <button class="btn-blue big" onclick="openStudentForm('')">+ Add student</button>
+          </div>
         </div>
 
-        <section class="card">
+        <section class="card space">
           <div class="toolbar">
             <input type="text" id="student-search" placeholder="Search name, number or section" oninput="renderStudents()">
             <select id="student-year" onchange="renderStudents()">
@@ -184,11 +187,10 @@
             <select id="student-section" onchange="renderStudents()"></select>
             <span class="grow" id="student-count"></span>
           </div>
-          <table>
-            <thead><tr><th>STUDENT NO.</th><th>LAST NAME</th><th>GIVEN NAME</th><th>MIDDLE NAME</th><th>YEAR</th><th>SECTION</th><th>ACTIONS</th></tr></thead>
-            <tbody id="student-body"></tbody>
-          </table>
         </section>
+
+        <!-- the year headings and section tables are drawn here -->
+        <div id="student-groups"></div>
       </div>
 
       <!-- ################ REGISTRATIONS / ATTENDANCE ################ -->
@@ -919,6 +921,11 @@
     $("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
     load();
     renderAll();
+
   </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="students-update.js"></script>
+
 </body>
 </html>
+
