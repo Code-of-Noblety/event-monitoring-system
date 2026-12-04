@@ -17,7 +17,16 @@ body.login-page {
   flex-direction: row;          /* keeps it centered on small screens */
   justify-content: center;
   align-items: center;
+  background-color: #2f5848;   /* shows if the picture is missing */
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),   /* dark layer so the form is easy to read */
+    url("campus.jpg");                                           /* change this if your picture has another name */
+  background-size: cover;       /* fills the whole screen without stretching */
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
+
 
 /* The big rounded box */
 .login-card {
