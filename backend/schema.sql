@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS `events` (
   `description` varchar(200) DEFAULT NULL UNIQUE,
   `start_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `end_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `venue` varchar(200) DEFAULT NULL,
   PRIMARY KEY (`event_id`),
   FOREIGN KEY (`admin_id`) REFERENCES `users`(`user_id`)
 );
@@ -32,7 +33,7 @@ CREATE TABLE IF NOT EXISTS `students` (
   `surname` VARCHAR(50) NOT NULL,
   `email` VARCHAR(254) NOT NULL,
   `year_level` int DEFAULT NULL,
-  `section` VARCHAR(50) DEFAULT NULL
+  `section` int DEFAULT NULL
   PRIMARY KEY (`student_number`)
 );
 

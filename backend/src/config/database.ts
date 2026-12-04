@@ -6,4 +6,5 @@ export const pool = createPool({
     user: process.env.DB_USER ?? 'event_user',
     password: process.env.DB_PASSWORD ?? '',
     database: 'event_attendance_system',
+    timezone: "Z",
 });

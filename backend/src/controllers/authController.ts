@@ -28,15 +28,15 @@ export function accessRegister(req: Request, res: Response) {
 }
 
 export async function handleLoginRequest(req: Request, res: Response) {
-	const usernameEmail = req.body["username-email"]
+	const usernameEmail = req.body.username
 	const fetchedUser = await UserModel.getByUsernameOrEmail(usernameEmail)
 	if (!fetchedUser) return res.status(401).json({message: "Incorrect username/email or password"});
 	
 	const isMatch = await bcrypt.compare(req.body.password, fetchedUser.password) 
 	if (!isMatch) return res.status(401).json({message: "Incorrect username/email or password"});
-
+	
 	// below must be checked if theres secret key
-	const token = jwt.sign({uid: fetchedUser.user_id, role: fetchedUser.role}, process.env.JWT_SECRET_KEY!, { expiresIn: "1d" });
+	const token = jwt.sign({uid: fetchedUser.userId, role: fetchedUser.role}, process.env.JWT_SECRET_KEY!, { expiresIn: "1d" });
 	tokenToCookie(res, token);
 
 	res.redirect('/main');
@@ -54,7 +54,7 @@ export async function handleRegisterRequest(req: Request, res: Response) {
 	if (!fetchedUser) {return res.status(409).json({message: "Failed to register in database. Please contact the developer."})};
 	
 	// below must be checked if theres secret key
-	const token = jwt.sign({uid: fetchedUser.user_id, role: fetchedUser.role}, process.env.JWT_SECRET_KEY!, { expiresIn: "1d" });
+	const token = jwt.sign({uid: fetchedUser.userId, role: fetchedUser.role}, process.env.JWT_SECRET_KEY!, { expiresIn: "1d" });
 	tokenToCookie(res, token);
 
 	res.redirect('/main');

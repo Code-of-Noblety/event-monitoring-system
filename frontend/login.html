@@ -39,13 +39,34 @@
 
       <a href="#" class="forgot">Forgot Password?</a>
 
-      <button>Login</button>
+      <button onclick="login()">Login</button>
 
       <p class="center">Don't have an account?<br><a href="#">Register Now</a></p>
       <p class="center"><a href="#">Terms and Services</a></p>
     </div>
 
-  </div>
+    <script>
+      const usernameInput = document.getElementById("username")
+      const passInput = document.getElementById("password")
 
+      async function login() {	
+        const response = await fetch(window.location.pathname, {
+          method: "POST",
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            username: usernameInput.value,
+            password: passInput.value
+          })
+        });
+
+        if (response.redirected) {
+          window.location.href = response.url;
+          return
+        }
+
+        const result = await response.json();
+        alert(result.message);
+      } 
+    </script>
 </body>
 </html>

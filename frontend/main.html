@@ -5,17 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Alliance Of Computer Scientists Dashboard</title>
   <link rel="stylesheet" href="styles.css">
-
-
-  <script>
-    function logout() {
-      fetch('/logout', {method: "POST"}).then(response => {
-        if (response.redirected) {
-          window.location.href = response.url;
-        }
-      })
-    }
-  </script>
 </head>
 <body>
 
@@ -166,12 +155,15 @@
         <div class="page-title">
           <div>
             <h1>Students masterlist</h1>
-            <p>Add student records, search, filter by year level and manage information.</p>
+            <p>Add student records, import a section's masterlist from Excel, search and filter by year level.</p>
           </div>
-          <button class="btn-blue big" onclick="openStudentForm('')">+ Add student</button>
+          <div>
+            <button class="btn-blue big" onclick="openImportForm()">⬆ Import Excel</button>
+            <button class="btn-blue big" onclick="openStudentForm('')">+ Add student</button>
+          </div>
         </div>
 
-        <section class="card">
+        <section class="card space">
           <div class="toolbar">
             <input type="text" id="student-search" placeholder="Search name, number or section" oninput="renderStudents()">
             <select id="student-year" onchange="renderStudents()">
@@ -189,6 +181,9 @@
             <tbody id="student-body"></tbody>
           </table>
         </section>
+
+        <!-- the year headings and section tables are drawn here -->
+        <div id="student-groups"></div>
       </div>
 
       <!-- ################ REGISTRATIONS / ATTENDANCE ################ -->
@@ -280,45 +275,33 @@
     var events = [];
     var students = [];
     var reg = {};          // reg[eventId] = list of {no, status, time, sent}
-    var calYear = 2025;
-    var calMonth = 8;      // 0 = January, so 8 = September
-
+    var calYear = new Date().getFullYear();
+    var calMonth = new Date().getMonth();      // 0 = January, so 8 = September
     function r(no, status, time) {
       return { no: no, status: status, time: time || "", sent: "" };
     }
 
-    function load() {
-      var saved = localStorage.getItem("acs-data");
-      if (saved) {
-        var d = JSON.parse(saved);
-        events = d.events; students = d.students; reg = d.reg;
-        return;
-      }
-      // Sample data (first time only)
-      events = [
-        { id: 1, name: "Freshmen Orientation", date: "2025-08-15", venue: "Gymnasium", status: "Completed", desc: "Welcome program for new students.",
-          feedback: [{ who: "Joshua Navarro", rating: 4, text: "Helpful for new students." }] },
-        { id: 2, name: "Programming Workshop", date: "2025-09-05", venue: "Computer Lab 2", status: "Completed", desc: "Hands-on coding session.",
-          feedback: [{ who: "Carlo Mendoza", rating: 5, text: "Easy to follow." }, { who: "Bea Ramos", rating: 3, text: "Needed more time." }] },
-        { id: 3, name: "General Assembly 2025", date: "2025-09-24", venue: "CvSU Bacoor Campus", status: "Ongoing", desc: "Annual assembly of ACS members.", feedback: [] },
-        { id: 4, name: "Hackathon 2025", date: "2025-10-10", venue: "Computer Lab 1", status: "Upcoming", desc: "24-hour coding competition.", feedback: [] }
-      ];
-      students = [
-        { no: "202510012", last: "Ramos", given: "Bea", middle: "Lopez", year: 1, section: "BSCS 1-1" },
-        { no: "202510045", last: "Santos", given: "Paolo", middle: "Reyes", year: 1, section: "BSCS 1-1" },
-        { no: "202410133", last: "Mendoza", given: "Carlo", middle: "Aquino", year: 2, section: "BSCS 2-1" },
-        { no: "202410158", last: "Villanueva", given: "Trisha", middle: "Gomez", year: 2, section: "BSCS 2-1" },
-        { no: "202310284", last: "Perez", given: "Miguel", middle: "Torres", year: 3, section: "BSCS 3-1" },
-        { no: "202310091", last: "Navarro", given: "Joshua", middle: "Castillo", year: 3, section: "BSCS 3-1" },
-        { no: "202210517", last: "Cruz", given: "Andrea", middle: "Santos", year: 4, section: "BSCS 4-1" },
-        { no: "202210866", last: "Bautista", given: "Katrina", middle: "Ramos", year: 4, section: "BSCS 4-1" }
-      ];
-      reg = {
-        1: [r("202510012", "Present", "09:10 AM"), r("202510045", "Present", "09:15 AM"), r("202310091", "Absent")],
-        2: [r("202510012", "Present", "01:05 PM"), r("202410133", "Present", "01:00 PM"), r("202410158", "Absent")],
-        3: [r("202310284", "Present", "09:42 AM"), r("202210517", "Present", "09:38 AM"), r("202310091", "Present", "09:31 AM"), r("202210866", "Registered")],
-        4: [r("202310284", "Registered"), r("202410133", "Registered")]
-      };
+  // ================= API LAYER =================
+// TODO: adjust these endpoints to match your backend routes.
+const eventAPI = {
+  list:        ()   => "/api/events/get-events",              // GET (exists)
+  create:      ()   => "/api/events/create",                  // POST
+  update:      (id) => `/api/events/update/${id}`,      // PUT
+  remove:      (id) => `/api/events/delete/${id}`,      // DELETE
+  feedback:    (id) => `/api/events/${id}/feedback`,          // GET / POST
+};
+
+const studentAPI = {
+  list: () => "/api/students/get-students",
+  create: () => "/api/events/create",
+  batchCreate: () => "/api/events/batchCreate",
+}
+
+
+    async function load() {
+      await loadEvents();
+      await loadStudents();
+      await loadReg();
     }
 
     function save() {
@@ -355,7 +338,7 @@
 
     function findEvent(id) {
       for (var i = 0; i < events.length; i++) {
-        if (events[i].id == id) { return events[i]; }
+        if (events[i].event_id == id) { return events[i]; }
       }
       return null;
     }
@@ -409,7 +392,7 @@
 
     function openAttendance() {
       var ev = currentEvent();
-      if (ev) { $("reg-event").value = ev.id; }
+      if (ev) { $("reg-event").value = ev.event_id; }
       showTab("registrations");
       renderRegistrations();
     }
@@ -444,7 +427,7 @@
       $("ov-students").textContent = students.length;
       $("ov-events").textContent = events.length + " events";
 
-      $("ov-tag").textContent = ev && ev.status == "Ongoing" ? "LIVE NOW" : (ev ? ev.status.toUpperCase() : "NO EVENT");
+      // $("ov-tag").textContent = ev && ev.status == "Ongoing" ? "LIVE NOW" : (ev ? ev.status.toUpperCase() : "NO EVENT");
       $("ov-name").textContent = ev ? ev.name : "No event yet";
       $("ov-info").textContent = ev ? "📅 " + formatDate(ev.date) + "   📍 " + ev.venue : "";
       $("ov-pct").textContent = pct;
@@ -480,139 +463,282 @@
       $("ov-recent").innerHTML = rows || '<tr><td colspan="4">No registrations yet.</td></tr>';
     }
 
-    // ================= EVENTS =================
-    function renderEvents() {
-      var q = $("event-search").value.toLowerCase();
-      var filter = $("event-filter").value;
-      var rows = "";
-      for (var i = 0; i < events.length; i++) {
-        var e = events[i];
-        if (filter != "All" && e.status != filter) { continue; }
-        if ((e.name + e.venue).toLowerCase().indexOf(q) == -1) { continue; }
-        rows += '<tr><td><strong>' + esc(e.name) + '</strong></td><td>' + formatDate(e.date) + '</td><td>' + esc(e.venue) + '</td>' +
-          '<td>' + e.status + '</td><td>' + (reg[e.id] || []).length + '</td>' +
-          '<td class="actions">' +
-          '<button class="btn-small" onclick="viewEvent(' + e.id + ')">View</button>' +
-          '<button class="btn-small" onclick="openEventForm(' + e.id + ')">Edit</button>' +
-          '<button class="btn-small btn-red" onclick="deleteEvent(' + e.id + ')">Delete</button></td></tr>';
+async function apiRequest(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  if (!res.ok) {
+    let msg = `HTTP Error: ${res.status}`;
+    try { msg = (await res.json()).message || msg; } catch (_) {}
+    throw new Error(msg);
+  }
+  // DELETE / 204 responses may have no body
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// ================= EVENTS =================
+// Backend shape:
+// { event_id, name, description, start_date, end_date, venue, registrationCount }
+async function loadEvents() {
+  try {
+    events = await apiRequest(eventAPI.list());
+  } catch (error) {
+    console.error("Fetch failed:", error);
+    events = [];
+    alert("Could not load events: " + error.message);
+  }
+  renderAll();
+}
+
+function findEvent(id) {
+  return events.find(function (e) { return e.event_id == id; });
+}
+
+// ---------- Dates ----------
+function getEventStatus(event) {
+  const now = new Date();
+  const start = new Date(event.start_date);
+  const end = new Date(event.end_date);
+
+  if (now < start) return "Upcoming";
+  if (now > end) return "Completed";
+  return "Ongoing";
+}
+function fmtDate(d) {
+  return d.toLocaleDateString("en-PH", {
+    timeZone: "Asia/Manila", year: "numeric", month: "short", day: "numeric"
+  });
+}
+
+function fmtTime(d) {
+  return d.toLocaleTimeString("en-PH", {
+    timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit"
+  });
+}
+
+function isSameDay(a, b) {
+  return fmtDate(a) === fmtDate(b);
+}
+
+function formatDateRange(startStr, endStr) {
+  const start = new Date(startStr);
+  const end = new Date(endStr);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return "Invalid date";
+
+  if (isSameDay(start, end)) {
+    return fmtDate(start) + ", " + fmtTime(start) + " - " + fmtTime(end);
+  }
+  return fmtDate(start) + " - " + fmtDate(end);
+}
+
+// ISO string -> value for <input type="datetime-local"> (local time)
+function toLocalInputValue(isoString) {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  if (isNaN(d.getTime())) return "";
+  const pad = function (n) { return String(n).padStart(2, "0"); };
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+         "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+// ---------- Table ----------
+function renderEvents() {
+  var q = $("event-search").value.toLowerCase();
+  var filter = $("event-filter").value;
+  var rows = "";
+
+  
+
+  for (var i = 0; i < events.length; i++) {
+    var e = events[i];
+    var status = getEventStatus(e);
+
+    if (filter != "All" && status != filter) { continue; }
+    if (!((e.name + (e.venue || "")).toLowerCase().includes(q))) { continue; }
+
+    rows += '<tr><td><strong>' + esc(e.name) + '</strong></td><td>' +
+      formatDateRange(e.start_date, e.end_date) + '</td><td>' +
+      esc(e.venue || "No venue") + '</td>' +
+      '<td>' + status + '</td><td>' +
+      (e.registrationCount || 0) + '</td>' +
+      '<td class="actions">' +
+      '<button class="btn-small" onclick="viewEvent(' + e.event_id + ')">View</button>' +
+      '<button class="btn-small" onclick="openEventForm(' + e.event_id + ')">Edit</button>' +
+      '<button class="btn-small btn-red" onclick="deleteEvent(' + e.event_id + ')">Delete</button>' +
+      '</td></tr>';
+  }
+
+  $("event-body").innerHTML = rows || '<tr><td colspan="6">No events found.</td></tr>';
+}
+
+// ---------- Create / Edit ----------
+// openEventForm()    -> create
+// openEventForm(id)  -> edit
+function openEventForm(id) {
+  var e = id ? findEvent(id) : { name: "", description: "", venue: "", start_date: "", end_date: "" };
+  if (!e) { alert("Event not found."); return; }
+
+  var html = '<div class="form">' +
+    '<label>Event name</label><input id="ev-name" value="' + esc(e.name || "") + '">' +
+    '<label>Start</label><input id="ev-start" type="datetime-local" value="' + toLocalInputValue(e.start_date) + '">' +
+    '<label>End</label><input id="ev-end" type="datetime-local" value="' + toLocalInputValue(e.end_date) + '">' +
+    '<label>Venue</label><input id="ev-venue" value="' + esc(e.venue || "") + '">' +
+    '<label>Description</label><textarea id="ev-desc" rows="3">' + esc(e.description || "") + '</textarea>' +
+    '<button class="btn-blue" id="ev-save" onclick="saveEvent(' + (id || "null") + ')">Save event</button></div>';
+
+  openModal(id ? "Edit event" : "Add event", html);
+}
+
+async function saveEvent(id) {
+  var name = $("ev-name").value.trim();
+  var start = $("ev-start").value;
+  var end = $("ev-end").value;
+
+  if (name == "" || start == "" || end == "") {
+    alert("Please enter the event name, start and end."); return;
+  }
+  if (new Date(end) < new Date(start)) {
+    alert("End must be after the start."); return;
+  }
+
+  var payload = {
+    name: name,
+    description: $("ev-desc").value.trim(),
+    start_date: new Date(start).toISOString(),   // local -> UTC ISO
+    end_date: new Date(end).toISOString(),
+    venue: $("ev-venue").value.trim() || null
+  };
+
+  var btn = $("ev-save");
+  btn.disabled = true;
+  try {
+    if (id) {
+      await apiRequest(eventAPI.update(id), { method: "PUT", body: JSON.stringify(payload) });
+    } else {
+      await apiRequest(eventAPI.create(), { method: "POST", body: JSON.stringify(payload) });
+    }
+    closeModal();
+    await loadEvents();   // re-sync with the server (also calls renderAll)
+  } catch (error) {
+    alert("Could not save event: " + error.message);
+    btn.disabled = false;
+  }
+}
+
+// ---------- Delete ----------
+async function deleteEvent(id) {
+  if (!confirm("Delete this event and its registrations?")) { return; }
+  try {
+    await apiRequest(eventAPI.remove(id), { method: "DELETE" });
+    await loadEvents();
+  } catch (error) {
+    alert("Could not delete event: " + error.message);
+  }
+}
+
+// ---------- View + Feedback ----------
+async function viewEvent(id) {
+  var e = findEvent(id);
+  if (!e) { alert("Event not found."); return; }
+
+  var feedback = [];
+  try {
+    feedback = await apiRequest(eventAPI.feedback(id)) || [];
+  } catch (error) {
+    console.error("Feedback fetch failed:", error);
+  }
+
+  var sum = 0;
+  var comments = "";
+  for (var i = 0; i < feedback.length; i++) {
+    var f = feedback[i];
+    sum += f.rating;
+    comments += '<div class="comment"><strong>' + esc(f.who || "") + '</strong> <span class="stars">' +
+      "★".repeat(f.rating) + "☆".repeat(5 - f.rating) + '</span><br>' + esc(f.text || "") + '</div>';
+  }
+  var avg = feedback.length ? (sum / feedback.length).toFixed(1) + " / 5" : "No ratings yet";
+
+  var html = '<p><strong>Date:</strong> ' + formatDateRange(e.start_date, e.end_date) +
+    '<br><strong>Venue:</strong> ' + esc(e.venue || "No venue") +
+    '<br><strong>Status:</strong> ' + getEventStatus(e) +
+    '<br><strong>Registered:</strong> ' + (e.registrationCount || 0) +
+    '<br><strong>Average rating:</strong> ' + avg + '</p>' +
+    '<p>' + esc(e.description || "") + '</p><h4 style="margin-top:14px">Feedback</h4>' +
+    (comments || '<p><small>No feedback yet.</small></p>') +
+    '<div class="form"><label>Add feedback</label><input id="fb-name" placeholder="Student name">' +
+    '<select id="fb-rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>' +
+    '<input id="fb-text" placeholder="Comment" style="margin-top:8px">' +
+    '<button class="btn-blue" onclick="addFeedback(' + id + ')">Submit feedback</button></div>';
+  openModal(e.name, html);
+}
+
+async function addFeedback(id) {
+  var who = $("fb-name").value.trim();
+  if (who == "") { alert("Please enter a name."); return; }
+  try {
+    await apiRequest(eventAPI.feedback(id), {
+      method: "POST",
+      body: JSON.stringify({
+        who: who,
+        rating: Number($("fb-rating").value),
+        text: $("fb-text").value.trim()
+      })
+    });
+    viewEvent(id);
+  } catch (error) {
+    alert("Could not submit feedback: " + error.message);
+  }
+}
+
+// ---------- Calendar ----------
+function changeMonth(step) {
+  calMonth += step;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  var names = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  var html = "";
+  for (var i = 0; i < 7; i++) { html += '<div class="dow">' + names[i] + '</div>'; }
+
+  var firstDay = new Date(calYear, calMonth, 1).getDay();
+  var totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+  for (var b = 0; b < firstDay; b++) { html += '<div class="day"></div>'; }
+
+  for (var day = 1; day <= totalDays; day++) {
+    var dayStart = new Date(calYear, calMonth, day, 0, 0, 0);
+    var dayEnd = new Date(calYear, calMonth, day, 23, 59, 59, 999);
+    var chips = "";
+
+    for (var k = 0; k < events.length; k++) {
+      // Show the event on every day it spans (multi-day events)
+      if (new Date(events[k].start_date) <= dayEnd && new Date(events[k].end_date) >= dayStart) {
+        chips += '<span class="event">' + esc(events[k].name) + '</span>';
       }
-      $("event-body").innerHTML = rows || '<tr><td colspan="6">No events found.</td></tr>';
     }
-
-    function openEventForm(id) {
-      var e = id ? findEvent(id) : { name: "", date: "", venue: "", status: "Upcoming", desc: "" };
-      var statuses = ["Upcoming", "Ongoing", "Completed"];
-      var options = "";
-      for (var i = 0; i < statuses.length; i++) {
-        options += '<option' + (e.status == statuses[i] ? ' selected' : '') + '>' + statuses[i] + '</option>';
-      }
-      var html = '<div class="form">' +
-        '<label>Event name</label><input id="ev-name" value="' + esc(e.name) + '">' +
-        '<label>Date</label><input id="ev-date" type="date" value="' + e.date + '">' +
-        '<label>Venue</label><input id="ev-venue" value="' + esc(e.venue) + '">' +
-        '<label>Status</label><select id="ev-status">' + options + '</select>' +
-        '<label>Description</label><textarea id="ev-desc" rows="3">' + esc(e.desc) + '</textarea>' +
-        '<button class="btn-blue" onclick="saveEvent(' + id + ')">Save event</button></div>';
-      openModal(id ? "Edit event" : "Add event", html);
-    }
-
-    function saveEvent(id) {
-      var name = $("ev-name").value.trim();
-      var date = $("ev-date").value;
-      if (name == "" || date == "") { alert("Please enter the event name and date."); return; }
-
-      var e;
-      var oldStatus = "";
-      if (id) {
-        e = findEvent(id);
-        oldStatus = e.status;
-      } else {
-        id = events.length ? events[events.length - 1].id + 1 : 1;
-        e = { id: id, feedback: [] };
-        events.push(e);
-        reg[id] = [];
-      }
-      e.name = name;
-      e.date = date;
-      e.venue = $("ev-venue").value.trim();
-      e.status = $("ev-status").value;
-      e.desc = $("ev-desc").value.trim();
-
-      // When an event becomes Completed, certificates are queued automatically
-      if (e.status == "Completed" && oldStatus != "Completed") { queueCerts(id); }
-
-      save(); closeModal(); renderAll();
-    }
-
-    function deleteEvent(id) {
-      if (!confirm("Delete this event and its registrations?")) { return; }
-      for (var i = 0; i < events.length; i++) {
-        if (events[i].id == id) { events.splice(i, 1); break; }
-      }
-      delete reg[id];
-      save(); renderAll();
-    }
-
-    function viewEvent(id) {
-      var e = findEvent(id);
-      var total = (reg[id] || []).length;
-      var present = countStatus(id, "Present");
-      var sum = 0;
-      var comments = "";
-      for (var i = 0; i < e.feedback.length; i++) {
-        sum += e.feedback[i].rating;
-        comments += '<div class="comment"><strong>' + esc(e.feedback[i].who) + '</strong> <span class="stars">' +
-          "★".repeat(e.feedback[i].rating) + "☆".repeat(5 - e.feedback[i].rating) + '</span><br>' + esc(e.feedback[i].text) + '</div>';
-      }
-      var avg = e.feedback.length ? (sum / e.feedback.length).toFixed(1) + " / 5" : "No ratings yet";
-      var html = '<p><strong>Date:</strong> ' + formatDate(e.date) + '<br><strong>Venue:</strong> ' + esc(e.venue) +
-        '<br><strong>Status:</strong> ' + e.status + '<br><strong>Registered:</strong> ' + total +
-        '<br><strong>Present:</strong> ' + present + '<br><strong>Average rating:</strong> ' + avg + '</p>' +
-        '<p>' + esc(e.desc) + '</p><h4 style="margin-top:14px">Feedback</h4>' + (comments || '<p><small>No feedback yet.</small></p>') +
-        '<div class="form"><label>Add feedback</label><input id="fb-name" placeholder="Student name">' +
-        '<select id="fb-rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>' +
-        '<input id="fb-text" placeholder="Comment" style="margin-top:8px">' +
-        '<button class="btn-blue" onclick="addFeedback(' + id + ')">Submit feedback</button></div>';
-      openModal(e.name, html);
-    }
-
-    function addFeedback(id) {
-      var who = $("fb-name").value.trim();
-      if (who == "") { alert("Please enter a name."); return; }
-      findEvent(id).feedback.push({ who: who, rating: Number($("fb-rating").value), text: $("fb-text").value.trim() });
-      save(); viewEvent(id);
-    }
-
-    // Calendar
-    function changeMonth(step) {
-      calMonth += step;
-      if (calMonth < 0) { calMonth = 11; calYear--; }
-      if (calMonth > 11) { calMonth = 0; calYear++; }
-      renderCalendar();
-    }
-
-    function renderCalendar() {
-      var names = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-      var html = "";
-      for (var i = 0; i < 7; i++) { html += '<div class="dow">' + names[i] + '</div>'; }
-
-      var firstDay = new Date(calYear, calMonth, 1).getDay();
-      var totalDays = new Date(calYear, calMonth + 1, 0).getDate();
-      for (var b = 0; b < firstDay; b++) { html += '<div class="day"></div>'; }
-
-      for (var day = 1; day <= totalDays; day++) {
-        var key = calYear + "-" + String(calMonth + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
-        var chips = "";
-        for (var k = 0; k < events.length; k++) {
-          if (events[k].date == key) { chips += '<span class="event">' + esc(events[k].name) + '</span>'; }
-        }
-        html += '<div class="day"><strong>' + day + '</strong>' + chips + '</div>';
-      }
-      $("cal-title").textContent = new Date(calYear, calMonth, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
-      $("calendar").innerHTML = html;
-    }
-
+    html += '<div class="day"><strong>' + day + '</strong>' + chips + '</div>';
+  }
+  $("cal-title").textContent = new Date(calYear, calMonth, 1)
+    .toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  $("calendar").innerHTML = html;
+}
     // ================= STUDENTS =================
+    async function loadStudents() {
+      try {
+        students = await apiRequest(studentAPI.list());
+        console.log(students)
+      } catch (error) {
+        console.error("Fetch failed:", error);
+        students = [];
+        alert("Could not load events: " + error.message);
+      }
+      renderAll();
+    }
+
     function renderStudents() {
       var q = $("student-search").value.toLowerCase();
       var year = $("student-year").value;
@@ -712,6 +838,15 @@
     }
 
     // ================= REGISTRATIONS / ATTENDANCE =================
+    async function loadReg() {
+      reg = {
+          1: [r("202510012", "Present", "09:10 AM"), r("202510045", "Present", "09:15 AM"), r("202310091", "Absent")],
+          2: [r("202510012", "Present", "01:05 PM"), r("202410133", "Present", "01:00 PM"), r("202410158", "Absent")],
+          3: [r("202310284", "Present", "09:42 AM"), r("202210517", "Present", "09:38 AM"), r("202310091", "Present", "09:31 AM"), r("202210866", "Registered")],
+          4: [r("202310284", "Registered"), r("202410133", "Registered")]
+        };
+    }
+
     function findReg(eventId, no) {
       var list = reg[eventId] || [];
       for (var i = 0; i < list.length; i++) {
@@ -722,6 +857,8 @@
 
     function renderRegistrations() {
       var id = $("reg-event").value;
+
+      
       var list = reg[id] || [];
       var present = countStatus(id, "Present");
       var pct = list.length ? Math.round(present / list.length * 100) : 0;
@@ -738,6 +875,7 @@
         }
       }
       $("reg-pick").innerHTML = pick;
+
 
       var rows = "";
       for (var j = 0; j < list.length; j++) {
@@ -898,7 +1036,7 @@
         if (old && findEvent(old)) {
           sel.value = old;
         } else if (currentEvent()) {
-          sel.value = currentEvent().id;
+          sel.value = currentEvent().event_id;
         }
       }
     }
@@ -917,8 +1055,21 @@
     }
 
     $("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-    load();
-    renderAll();
+    
+    async function start() {
+      await load();
+      renderAll();
+    }
+
+    function logout() {
+      fetch('/logout', {method: "POST"}).then(response => {
+        if (response.redirected) {
+          window.location.href = response.url;
+        }
+      })
+    }
+
+    start()
   </script>
 </body>
 </html>

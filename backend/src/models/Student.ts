@@ -7,6 +7,8 @@ export interface StudentRow extends RowDataPacket {
 	middleName: string
 	surname: string
 	email: string
+	year_level: number,
+	section: number
 }
 
 export const StudentModel = {
@@ -18,6 +20,8 @@ export const StudentModel = {
 				UPPER(middle_name) AS middleName,
 				UPPER(surname) AS surname,
 				LOWER(email) AS email
+				year_level,
+				section
 			FROM students
 			WHERE 
 				UPPER(student_number) = ? AND
@@ -36,6 +40,8 @@ export const StudentModel = {
 				UPPER(first_name) AS firstName,
 				UPPER(middle_name) AS middleName,
 				UPPER(surname) AS surname,
+				year_level,
+				section,
 				LOWER(email) AS email
 			FROM students`
 		)
