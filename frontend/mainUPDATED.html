@@ -9,7 +9,7 @@
 
   <script>
     function logout() {
-      fetch('/logout', {method: "POST"}).then(response => {
+      fetch('logout', {method: "POST"}).then(response => {
         if (response.redirected) {
           window.location.href = response.url;
         }
@@ -925,6 +925,7 @@
   </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="students-update.js"></script>
+    <script src="scanner-update.js"></script>
 
 </body>
 </html>

@@ -12,7 +12,6 @@ async function loadStudents() {
 		
 		jsonResult.forEach(student => {
 			const row = studentTable.insertRow();
-			console.log(student)
 
 			row.insertCell().textContent = student.studentNumber;
 			row.insertCell().textContent = student.surname;

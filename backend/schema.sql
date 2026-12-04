@@ -1,3 +1,4 @@
+-- as root
 CREATE USER 'event_user'@'localhost' IDENTIFIED BY 'set_password'; -- you have to configure the password
 
 CREATE DATABASE IF NOT EXISTS event_attendance_system;
@@ -23,7 +24,7 @@ CREATE TABLE IF NOT EXISTS `events` (
   `end_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `venue` varchar(200) DEFAULT NULL,
   PRIMARY KEY (`event_id`),
-  FOREIGN KEY (`admin_id`) REFERENCES `users`(`user_id`)
+  FOREIGN KEY (`admin_id`) REFERENCES `users`(`user_id`) 
 );
 
 CREATE TABLE IF NOT EXISTS `students` (
@@ -33,16 +34,15 @@ CREATE TABLE IF NOT EXISTS `students` (
   `surname` VARCHAR(50) NOT NULL,
   `email` VARCHAR(254) NOT NULL,
   `year_level` int DEFAULT NULL,
-  `section` int DEFAULT NULL
+  `section` int DEFAULT NULL,
   PRIMARY KEY (`student_number`)
 );
 
 CREATE TABLE IF NOT EXISTS `event_attendees` (
   `event_id` int NOT NULL,
   `student_number` int NOT NULL,
-  FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`),
-  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`),
-
+  FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`) ON DELETE CASCADE,
+  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`) ON DELETE CASCADE,
   CONSTRAINT `unique_event_attendee` UNIQUE (`event_id`, `student_number`)
 );
 
@@ -50,10 +50,8 @@ CREATE TABLE IF NOT EXISTS `qr_tokens` (
   `token` CHAR(64),
   `event_id` int NOT null,
   `student_number` int NOT NULL,
-  
-  FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`),
-  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`),
-
+  FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`) ON DELETE CASCADE,
+  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`) ON DELETE CASCADE,
   PRIMARY KEY (`token`)
 );
 

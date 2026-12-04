@@ -1,0 +1,106 @@
+/* =====================================================
+   STUDENT EVENT REGISTRATION PAGE
+   ===================================================== */
+
+/* Background = picture of the campus */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: #2f5848;   /* shows if the picture is missing */
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),   /* dark layer so the form is easy to read */
+    url("campus.jpg");                                           /* change this if your picture has another name */
+  background-size: cover;       /* fills the whole screen without stretching */
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* The form box */
+.container {
+  background-color: rgba(255, 255, 255, 0.95);
+  width: 100%;
+  max-width: 440px;             /* make this bigger or smaller to resize the form */
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;             /* scrolls inside the box on short screens */
+  padding: 30px 32px;
+  border: 2px solid green;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+h1 {
+  text-align: center;
+  color: green;
+  font-size: 28px;
+  margin-top: 0;
+}
+
+h2 {
+  text-align: center;
+}
+
+label {
+  display: block;
+  margin-top: 14px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid gray;
+  border-radius: 6px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 12px;
+  background-color: green;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: darkgreen;
+}
+
+.error {
+  color: red;
+  font-size: 13px;
+  margin: 3px 0 0 0;
+}
+
+#qrcode {
+  display: block;
+  margin: 0 auto;
+}
+
+#info {
+  text-align: center;
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .container {
+    padding: 22px 20px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+}

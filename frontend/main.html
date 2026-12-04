@@ -293,10 +293,11 @@ const eventAPI = {
 
 const studentAPI = {
   list: () => "/api/students/get-students",
-  create: () => "/api/events/create",
-  batchCreate: () => "/api/events/batchCreate",
+  create: () => "/api/students/create",
+  // batchCreate: () => "/api/students/batchCreate", coming soon
+  update:     (id) => `/api/students/update/${id}`,
+  remove:     (id) => `/api/students/delete/${id}`
 }
-
 
     async function load() {
       await loadEvents();
@@ -549,8 +550,6 @@ function renderEvents() {
   var filter = $("event-filter").value;
   var rows = "";
 
-  
-
   for (var i = 0; i < events.length; i++) {
     var e = events[i];
     var status = getEventStatus(e);
@@ -729,12 +728,23 @@ function renderCalendar() {
     // ================= STUDENTS =================
     async function loadStudents() {
       try {
-        students = await apiRequest(studentAPI.list());
-        console.log(students)
+        var data = await apiRequest(studentAPI.list());
+        // backend shape -> shape the UI already uses
+        students = data.map(function (r) {
+          return {
+            no: r.studentNumber,
+            last: r.surname,
+            given: r.firstName,
+            middle: r.middleName || "",
+            year: Number(r.yearLevel),
+            section: r.section || "",
+            email: r.email || ""
+          };
+        });
       } catch (error) {
         console.error("Fetch failed:", error);
         students = [];
-        alert("Could not load events: " + error.message);
+        alert("Could not load students: " + error.message);
       }
       renderAll();
     }
@@ -771,7 +781,7 @@ function renderCalendar() {
       var rows = "";
       for (var m = 0; m < shown.length; m++) {
         var t = shown[m];
-        rows += '<tr><td>' + esc(t.no) + '</td><td><strong>' + esc(t.last) + '</strong></td><td>' + esc(t.given) + '</td><td>' + esc(t.middle) + '</td>' +
+        rows += '<tr><td>' + esc(t.no) + '</td><td>' + esc(t.last) + '</td><td>' + esc(t.given) + '</td><td>' + esc(t.middle) + '</td>' +
           '<td>' + yearName(t.year) + '</td><td>' + esc(t.section) + '</td><td class="actions">' +
           '<button class="btn-small" onclick="openStudentForm(\'' + t.no + '\')">Edit</button>' +
           '<button class="btn-small btn-red" onclick="deleteStudent(\'' + t.no + '\')">Delete</button></td></tr>';
@@ -781,7 +791,7 @@ function renderCalendar() {
     }
 
     function openStudentForm(no) {
-      var s = no ? findStudent(no) : { no: "", last: "", given: "", middle: "", year: 1, section: "" };
+      var s = no ? findStudent(no) : { no: "", last: "", given: "", middle: "", email: "", year: 1, section: 1 };
       var years = "";
       for (var y = 1; y <= 4; y++) {
         years += '<option value="' + y + '"' + (s.year == y ? ' selected' : '') + '>' + yearName(y) + '</option>';
@@ -791,50 +801,59 @@ function renderCalendar() {
         '<label>Last name</label><input id="s-last" value="' + esc(s.last) + '">' +
         '<label>Given name</label><input id="s-given" value="' + esc(s.given) + '">' +
         '<label>Middle name</label><input id="s-middle" value="' + esc(s.middle) + '">' +
+        '<label>Email</label><input id="s-email" value="' + esc(s.email) + '">' +
         '<label>Year level</label><select id="s-year">' + years + '</select>' +
-        '<label>Section</label><input id="s-section" value="' + esc(s.section) + '" placeholder="e.g. BSCS 1-1">' +
-        '<button class="btn-blue" onclick="saveStudent(\'' + no + '\')">Save student</button></div>';
+        '<label>Section</label><input id="s-section" value="' + esc(s.section) + '" placeholder="(NUMBER) e.g. 1">' +
+        '<button id="s-save" class="btn-blue" onclick="saveStudent(\'' + no + '\')">Save student</button></div>';
       openModal(no ? "Edit student" : "Add student", html);
     }
 
-    function saveStudent(oldNo) {
+    async function saveStudent(oldNo) {
       var no = $("s-no").value.trim();
       var last = $("s-last").value.trim();
       var given = $("s-given").value.trim();
-      if (no == "" || last == "" || given == "") { alert("Student number, last name and given name are required."); return; }
-      if (no != oldNo && findStudent(no)) { alert("That student number already exists."); return; }
+      var email = $("s-email").value.trim()
 
-      var s = oldNo ? findStudent(oldNo) : null;
-      if (!s) { s = {}; students.push(s); }
-      s.no = no; s.last = last; s.given = given;
-      s.middle = $("s-middle").value.trim();
-      s.year = Number($("s-year").value);
-      s.section = $("s-section").value.trim();
-
-      // if the student number changed, update the registrations too
-      if (oldNo && oldNo != no) {
-        for (var id in reg) {
-          for (var i = 0; i < reg[id].length; i++) {
-            if (reg[id][i].no == oldNo) { reg[id][i].no = no; }
-          }
-        }
+      if (no == "" || last == "" || given == "" || email == "") {
+        alert("Student number, last name and given name are required."); return;
       }
-      save(); closeModal(); renderAll();
+      if (no != oldNo && findStudent(no)) {
+        alert("That student number already exists."); return;
+      }
+
+      var payload = {
+        studentNumber: no,
+        firstName: given,
+        middleName: $("s-middle").value.trim() || null,
+        surname: last,
+        email: email,
+        yearLevel: Number($("s-year").value),
+        section: $("s-section").value.trim() || null
+        // email: add once the form has an email field
+      };
+
+      var btn = $("s-save");
+      btn.disabled = true;
+      try {
+        if (oldNo) {
+          await apiRequest(studentAPI.update(oldNo), { method: "PUT", body: JSON.stringify(payload) });
+        } else {
+          await apiRequest(studentAPI.create(), { method: "POST", body: JSON.stringify(payload) });
+        }
+        closeModal();
+        await loadStudents();   // re-sync with server (also calls renderAll)
+      } catch (error) {
+        alert("Could not save student: " + error.message);
+        btn.disabled = false;
+      }
     }
 
-    function deleteStudent(no) {
+    async function deleteStudent(no) {
       if (!confirm("Delete this student and their registrations?")) { return; }
-      for (var i = 0; i < students.length; i++) {
-        if (students[i].no == no) { students.splice(i, 1); break; }
-      }
-      for (var id in reg) {
-        var kept = [];
-        for (var j = 0; j < reg[id].length; j++) {
-          if (reg[id][j].no != no) { kept.push(reg[id][j]); }
-        }
-        reg[id] = kept;
-      }
-      save(); renderAll();
+      try {
+        await apiRequest(studentAPI.remove(no), { method: "DELETE" });
+        await loadStudents();
+      } catch (error) { alert("Could not delete student: " + error.message); }
     }
 
     // ================= REGISTRATIONS / ATTENDANCE =================

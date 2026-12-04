@@ -2,7 +2,7 @@ import { Router } from "express";
 import { apiAdminAuth, apiAuth, auth } from "../middleware/authMiddleware.js";
 import { handleStudentRegistration, processQRCode } from "../controllers/qrController.js";
 import { createEvent, deleteEvent, getEvents, getUpcomingEvents, updateEvent } from "../controllers/eventController.js";
-import { getStudents } from "../controllers/studentController.js";
+import { createStudent, deleteStudent, getStudents, updateStudent } from "../controllers/studentController.js";
 
 const apiRouter = Router();
 
@@ -17,6 +17,10 @@ apiRouter.delete('/events/delete/:eventId', auth, apiAuth, apiAdminAuth, deleteE
 apiRouter.post('/qr/scan', auth, apiAuth, processQRCode);
 apiRouter.post('/qr/get', handleStudentRegistration);
 
+// students
+apiRouter.post('/students/create', auth, apiAuth, createStudent);
 apiRouter.get('/students/get-students', auth, apiAuth, getStudents);
+apiRouter.put('/students/update/:studentNumber', auth, apiAuth, updateStudent)
+apiRouter.delete('/students/delete/:studentNumber', auth, apiAuth, deleteStudent);
 
 export default apiRouter;

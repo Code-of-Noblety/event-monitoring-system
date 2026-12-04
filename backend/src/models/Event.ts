@@ -2,7 +2,7 @@ import { type Pool, type ResultSetHeader, type RowDataPacket } from "mysql2/prom
 import { pool } from "../config/database.js";
 
 export interface EventRow extends RowDataPacket {
-    event_id?: number,
+    event_id: number,
     admin_id?: number,
     name: string,
     description: string,

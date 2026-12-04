@@ -10,8 +10,8 @@ export function generateHmacToken(data: string) {
 export async function generateQRCode(data: string) {
   return QRCode.toBuffer(data, {
     type: "png",
-    width: 500,
-    margin: 2,
+    width: 300,
+    margin: 2,  
     errorCorrectionLevel: "H",
   });
 }

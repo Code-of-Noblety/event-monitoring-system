@@ -9,10 +9,6 @@ export async function createEvent(req: Request, res: Response) {
     const end_date = req.body.end_date
     const venue = req.body.venue
 
-    console.log(start_date, end_date);
-
-    console.log(req.userToken, admin_id, name, description, start_date, end_date, venue);
-
     // no validation yet
     const insertToDb = await Event.create(admin_id, name, description, start_date, end_date, venue);
     if (!insertToDb) return res.status(500).json({message: "Failed to create the event"})

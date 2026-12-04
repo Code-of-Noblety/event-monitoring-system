@@ -21,6 +21,6 @@ webRouter.post('/logout', logout);
 
 // testing
 webRouter.get('/scanQR', auth, webAuth, (req: Request, res: Response) => res.sendFile(testPath('scanQR.html')));
-webRouter.get('/getQR', (req: Request, res: Response) => res.sendFile(testPath('getQR.html')))
+webRouter.get('/register-event', (req: Request, res: Response) => res.sendFile(frontendPath('register-event.html')))
 
 export default webRouter;

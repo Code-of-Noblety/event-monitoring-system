@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Register</title>
+	<link rel="stylesheet" href="student.css">
+
+	<style>
+		.hide {
+			display: none;
+		}
+	</style>
+</head>
+<body>
+	<form id="custom-form">
+		<div class="container">
+    <h1>Event Registration</h1>
+
+    <!-- registration form -->
+    <div id="form-box">
+      <label for="studentNumber">Student Number:</label>
+      <input type="text" id="studentNumber" placeholder="202312345">
+      <p class="error" id="studentNumberError"></p>
+
+      <label for="email">CvSU Email:</label>
+      <input type="text" id="email" placeholder="name@cvsu.edu.ph">
+      <p class="error" id="emailError"></p>
+
+      <label for="eventName">Name Of Event:</label>
+      <select id="eventName">
+        <option value="">-- Select an event --</option>
+      </select>
+      <p class="error" id="eventNameError"></p>
+
+      <button id="getQrBtn">Get QR Code</button>
+      <p class="error" id="fetchError"></p>
+    </div>
+
+    <!-- QR code shows here after clicking the button -->
+    <div id="qr-box" style="display: none;">
+      <h2>Your QR Code</h2>
+      <img id="qrcode"></img>
+      <p id="info"></p>
+      <p>Take a screenshot of the qr code and show it during the event for attendance. 
+        <b>This is your attendance qr. Sharing it will only confirm your attendance, not theirs.</b></p>
+      <button id="backBtn">Back</button>
+    </div>
+  </div>
+
+  <script>
+    // get the elements
+    var studentNumber = document.getElementById("studentNumber");
+    var email = document.getElementById("email");
+    var eventName = document.getElementById("eventName");
+    var getQrBtn = document.getElementById("getQrBtn");
+    var backBtn = document.getElementById("backBtn");
+    var formBox = document.getElementById("form-box");
+    var qrBox = document.getElementById("qr-box");
+    var qrcodeImg = document.getElementById("qrcode");
+    var info = document.getElementById("info");
+
+    async function onPageLoad(e) {
+			const response = await fetch("/api/events/get-upcoming-event-names");
+			const result = await response.json();
+			if (!result.events) {
+				alert("getting event names unsuccessful")
+			}
+
+			for (const e of result.events) {
+				const option = new Option(e, e);
+				eventName.add(option);
+			}
+		}
+
+    // when the button is clicked
+    getQrBtn.onclick = async function (e) {
+      e.preventDefault();
+      var valid = true;
+
+      // clear old errors
+      for (const className of document.querySelector(".error").classList) {
+        className.innerText = "";
+      }
+
+      // check student number (should be 9 digits)
+      if (studentNumber.value.length != 9 || isNaN(studentNumber.value)) {
+        document.getElementById("studentNumberError").innerText = "Student number must be 9 digits";
+        valid = false;
+      }
+
+      // check email (should end with @cvsu.edu.ph)
+      if (!email.value.endsWith("@cvsu.edu.ph")) {
+        document.getElementById("emailError").innerText = "Please use your CvSU email";
+        valid = false;
+      }
+
+      // check event name
+      if (eventName.value == "") {
+        document.getElementById("eventNameError").innerText = "Please select an event";
+        valid = false;
+      }
+
+      if (valid == false) return;
+
+      const response = await fetch("/api/qr/get", {
+				method: "POST",
+				headers: {'Content-Type': 'application/json'},
+				body: JSON.stringify({
+          studentNumber: studentNumber.value,
+          email: email.value,
+          eventName: eventName.value
+        })
+			});
+
+			if (!response.ok) {
+				const result = await response.json();
+        document.getElementById("fetchError").innerText = result.message;
+				return;
+			}
+
+			const blob = await response.blob();
+			const imgURL = URL.createObjectURL(blob);
+			qrcodeImg.src = imgURL;
+
+      info.innerText = studentNumber.value + " - " + eventName.value;
+      formBox.style.display = "none";
+      qrBox.style.display = "block";
+
+      return false;
+    };
+
+    // go back to the form
+    backBtn.onclick = function () {
+      studentNumber.value = "";
+      email.value = "";
+      eventName.value = "";
+      qrBox.style.display = "none";
+      formBox.style.display = "block";
+    };
+
+    window.addEventListener('load', onPageLoad);
+  </script>
+</body>
+</html>

@@ -5,11 +5,8 @@ import { generateQRCode, generateHmacToken } from "../services/qrService.js";
 import { QRToken } from "../models/QRToken.js";
 import { EventAttendeeModel } from "../models/EventAttendee.js";
 
-interface StudentEntry {
+interface StudentRegistrationEntry {
 	studentNumber: number
-	firstName: string
-	middleName: string
-	surname: string
 	email: string
 	eventName: string
 }
@@ -32,17 +29,14 @@ export async function processQRCode(req: Request, res: Response) {
 
 export async function handleStudentRegistration(req: Request, res: Response) {
 	const b = req.body;
-	const d: StudentEntry = {
-		studentNumber: b["student-number"],
-		surname: b["lname"].toUpperCase(),
-		firstName: b["fname"].toUpperCase(),
-		middleName: b["mname"].toUpperCase(),
-		email: b["email"].toLowerCase(),
-		eventName: b["event"]
+	const d: StudentRegistrationEntry = {
+		studentNumber: b.studentNumber,
+		email: b.email.toLowerCase(),
+		eventName: b.eventName
 	};
 
 	// VALIDATION
-	const student = await StudentModel.get(d.studentNumber, d.firstName, d.middleName, d.surname, d.email);
+	const student = await StudentModel.get(d.studentNumber, d.email);
 	if (!student) return res.status(400).json({message: "Invalid participant data. Hint: Make sure there is no typo and using the organization's email."});
 
 	const event = await Event.getByName(d.eventName);
