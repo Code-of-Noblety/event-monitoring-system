@@ -23,9 +23,9 @@
       <input type="text" id="studentNumber" placeholder="202312345">
       <p class="error" id="studentNumberError"></p>
 
-      <label for="email">CvSU Email:</label>
+      <!-- <label for="email">CvSU Email:</label>
       <input type="text" id="email" placeholder="name@cvsu.edu.ph">
-      <p class="error" id="emailError"></p>
+      <p class="error" id="emailError"></p> -->
 
       <label for="eventName">Name Of Event:</label>
       <select id="eventName">
@@ -51,7 +51,7 @@
   <script>
     // get the elements
     var studentNumber = document.getElementById("studentNumber");
-    var email = document.getElementById("email");
+    // var email = document.getElementById("email");
     var eventName = document.getElementById("eventName");
     var getQrBtn = document.getElementById("getQrBtn");
     var backBtn = document.getElementById("backBtn");
@@ -61,14 +61,16 @@
     var info = document.getElementById("info");
 
     async function onPageLoad(e) {
-			const response = await fetch("/api/events/get-upcoming-event-names");
-			const result = await response.json();
-			if (!result.events) {
+			const response = await fetch("/api/events/get-upcoming-events");
+			if (!response.ok) {
 				alert("getting event names unsuccessful")
 			}
 
-			for (const e of result.events) {
-				const option = new Option(e, e);
+			const result = await response.json();
+      console.log(result)
+
+			for (const e of result) {
+				const option = new Option(e.name, e.eventId);
 				eventName.add(option);
 			}
 		}
@@ -90,10 +92,10 @@
       }
 
       // check email (should end with @cvsu.edu.ph)
-      if (!email.value.endsWith("@cvsu.edu.ph")) {
-        document.getElementById("emailError").innerText = "Please use your CvSU email";
-        valid = false;
-      }
+      // if (!email.value.endsWith("@cvsu.edu.ph")) {
+      //   document.getElementById("emailError").innerText = "Please use your CvSU email";
+      //   valid = false;
+      // }
 
       // check event name
       if (eventName.value == "") {
@@ -103,13 +105,12 @@
 
       if (valid == false) return;
 
-      const response = await fetch("/api/qr/get", {
+      const response = await fetch("/api/registration/register", {
 				method: "POST",
 				headers: {'Content-Type': 'application/json'},
 				body: JSON.stringify({
           studentNumber: studentNumber.value,
-          email: email.value,
-          eventName: eventName.value
+          eventId: eventName.value
         })
 			});
 
@@ -123,7 +124,7 @@
 			const imgURL = URL.createObjectURL(blob);
 			qrcodeImg.src = imgURL;
 
-      info.innerText = studentNumber.value + " - " + eventName.value;
+      info.innerText = studentNumber.value + " - " + eventName.selectedOptions[0].text;
       formBox.style.display = "none";
       qrBox.style.display = "block";
 

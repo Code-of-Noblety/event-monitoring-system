@@ -2,7 +2,7 @@ import express, { type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 
 // routes
-import { frontendPath, testPath } from './utils/pathHelper.js';
+import { frontendPath } from './utils/pathHelper.js';
 import webRouter from './routes/web.js';
 import apiRouter from './routes/api.js';
 
@@ -16,7 +16,6 @@ app.use(cookieParser());
 
 // Serve public files (CSS, images, JavaScript)
 app.use(express.static(frontendPath()));
-app.use(express.static(testPath()))
 
 // routing
 app.use('/', webRouter);

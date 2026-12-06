@@ -24,7 +24,9 @@ CREATE TABLE IF NOT EXISTS `events` (
   `end_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `venue` varchar(200) DEFAULT NULL,
   PRIMARY KEY (`event_id`),
-  FOREIGN KEY (`admin_id`) REFERENCES `users`(`user_id`) 
+  FOREIGN KEY (`admin_id`) REFERENCES `users`(`user_id`),
+
+  CONSTRAINT chk_event_dates CHECK (start_date <= end_date)
 );
 
 CREATE TABLE IF NOT EXISTS `students` (
@@ -38,20 +40,14 @@ CREATE TABLE IF NOT EXISTS `students` (
   PRIMARY KEY (`student_number`)
 );
 
-CREATE TABLE IF NOT EXISTS `event_attendees` (
-  `event_id` int NOT NULL,
-  `student_number` int NOT NULL,
-  FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`) ON DELETE CASCADE,
-  FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`) ON DELETE CASCADE,
-  CONSTRAINT `unique_event_attendee` UNIQUE (`event_id`, `student_number`)
-);
-
-CREATE TABLE IF NOT EXISTS `qr_tokens` (
+CREATE TABLE IF NOT EXISTS `student_registrations` (
   `token` CHAR(64),
   `event_id` int NOT null,
   `student_number` int NOT NULL,
+  `attendance_date` timestamp DEFAULT NULL,
   FOREIGN KEY (`student_number`) REFERENCES `students`(`student_number`) ON DELETE CASCADE,
   FOREIGN KEY (`event_id`) REFERENCES `events`(`event_id`) ON DELETE CASCADE,
+  CONSTRAINT `unique_event_attendee` UNIQUE (`event_id`, `student_number`),
   PRIMARY KEY (`token`)
 );
 

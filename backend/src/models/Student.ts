@@ -6,7 +6,7 @@ export interface Student {
 	firstName: string
 	middleName: string | null
 	surname: string
-	email: string
+	email?: string
 	yearLevel: number
 	section: number
 }
@@ -25,7 +25,7 @@ export const StudentModel = {
 					student.firstName.toUpperCase(),
 					student.middleName?.trim().toUpperCase() || null,
 					student.surname.toUpperCase(),
-					student.email.toLowerCase(),
+					student.email?.trim().toLowerCase() || null,
 					student.yearLevel,
 					student.section,
 				]
@@ -78,28 +78,26 @@ export const StudentModel = {
 		return result.affectedRows > 0
 	},
 
-	async get(studentNumber: number, email: string): Promise<Student | undefined> {
+	async get(studentNumber: number): Promise<Student | undefined> {
 		const [result] = await pool.execute<StudentRow[]>(
 			`SELECT 
-				UPPER(student_number) AS studentNumber,
+				student_number AS studentNumber,
 				UPPER(first_name) AS firstName,
 				UPPER(middle_name) AS middleName,
 				UPPER(surname) AS surname,
-				LOWER(email) AS email,
 				year_level AS yearLevel,
 				section
 			FROM students
 			WHERE 
-				UPPER(student_number) = ? AND
-				LOWER(email) = ?`,
-			[studentNumber, email]);
+				student_number = ?`,
+			[studentNumber]);
 		return result[0];
 	},
 
 	async getAll(): Promise<Student[]> {
 		const [result] = await pool.execute<StudentRow[]>(
 			`SELECT 
-				UPPER(student_number) AS studentNumber,
+				student_number AS studentNumber,
 				UPPER(first_name) AS firstName,
 				UPPER(middle_name) AS middleName,
 				UPPER(surname) AS surname,
@@ -109,5 +107,18 @@ export const StudentModel = {
 			FROM students`
 		)
 		return result;
+	},
+
+	async batchCreate(studentArr: Student[]): Promise<{added: number, duplicates: number}>{
+		if (studentArr.length === 0) return {added: 0, duplicates: 0}
+		const [result] = await pool.query<ResultSetHeader>(
+			`INSERT IGNORE INTO students VALUES ?`,
+			[studentArr]
+		)
+
+		return {
+			added: result.affectedRows,
+			duplicates: studentArr.length - result.affectedRows
+		}
 	}
 } 

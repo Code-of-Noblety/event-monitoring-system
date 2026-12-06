@@ -1,123 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Register</title>
-	<link rel="stylesheet" href="styles.css">
-
-	<style>
-		.hide {
-			display: none;
-		}
-	</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Register</title>
+  <!-- CSS file (with the login/register section pasted at the bottom) -->
+  <link rel="stylesheet" href="login&register.css">
 </head>
-<body>
-	<form id="custom-form" action="register" method="post">
-		<div class="container">
-    <h1>Event Registration</h1>
 
-    <!-- registration form -->
-    <div id="form-box">
-      <label for="studentNumber">Student Number:</label>
-      <input type="text" id="studentNumber" placeholder="202312345">
-      <p class="error" id="studentNumberError"></p>
+<body class="login-page">
 
-      <label for="email">CvSU Email:</label>
-      <input type="text" id="email" placeholder="name@cvsu.edu.ph">
-      <p class="error" id="emailError"></p>
+  <div class="login-card register-card">
 
-      <label for="eventName">Name Of Event:</label>
-      <select id="eventName">
-        <option value="">-- Select an event --</option>
-        <option value="College Week">General Assembly</option>
-        <option value="Foundation Day">CS Day</option>
-        <option value="Research Congress">Techcellence</option>
-        <option value="Career Fair">Intramurals</option>
-        <option value="Sports Fest">Prom Day</option>
-      </select>
-      <p class="error" id="eventNameError"></p>
+    <!-- LEFT SIDE (register form) -->
+    <div class="right">
+      <h1>Register</h1>
 
-      <button id="getQrBtn">Get QR Code</button>
+      <label for="regUsername">Username</label>
+      <input type="text" id="regUsername" placeholder="Enter your username">
+
+      <label for="regEmail">Email</label>
+      <input type="text" id="regEmail" placeholder="Enter your email">
+      
+      <label for="regPassword">Password</label>
+      <input type="password" id="regPassword" placeholder="Enter your password">
+
+      <label for="regConfirm">Confirm Password</label>
+      <input type="password" id="regConfirm" placeholder="Confirm your password">
+
+
+      <p class="error" id="regError"></p>
+
+      <button type="button" id="registerBtn">Register</button>
+
+      <p class="center">Already have an account?<br><a href="login">Login</a></p>
     </div>
 
-    <!-- QR code shows here after clicking the button -->
-    <div id="qr-box" style="display: none;">
-      <h2>Your QR Code</h2>
-      <div id="qrcode"></div>
-      <p id="info"></p>
-      <button id="backBtn">Back</button>
+    <!-- RIGHT SIDE (white panel) -->
+    <div class="left">
+      <p class="login-logo">ALLIANCE OF COMPUTER SCIENTISTS</p>
+
+      <img class="campus-photo" src="campus.jpg" alt="Cavite State University Bacoor Campus">
+
+      <p class="login-small">©Cavite State University<br>Bacoor Campus</p>
     </div>
+
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
-    // get the elements
-    var studentNumber = document.getElementById("studentNumber");
-    var email = document.getElementById("email");
-    var eventName = document.getElementById("eventName");
-    var getQrBtn = document.getElementById("getQrBtn");
-    var backBtn = document.getElementById("backBtn");
-    var formBox = document.getElementById("form-box");
-    var qrBox = document.getElementById("qr-box");
-    var qrcodeDiv = document.getElementById("qrcode");
-    var info = document.getElementById("info");
+    var registerBtn = document.getElementById("registerBtn");
+    var regError = document.getElementById("regError");
 
-    // when the button is clicked
-    getQrBtn.onclick = function () {
-      var valid = true;
+    // click the Register button
+    registerBtn.onclick = async function () {
+      var username = document.getElementById("regUsername").value;
+      var password = document.getElementById("regPassword").value;
+      var confirm = document.getElementById("regConfirm").value;
+      var email = document.getElementById("regEmail").value;
 
-      // clear old errors
-      document.getElementById("studentNumberError").innerText = "";
-      document.getElementById("emailError").innerText = "";
-      document.getElementById("eventNameError").innerText = "";
-
-      // check student number (should be 9 digits)
-      if (studentNumber.value.length != 9 || isNaN(studentNumber.value)) {
-        document.getElementById("studentNumberError").innerText = "Student number must be 9 digits";
-        valid = false;
-      }
-
-      // check email (should end with @cvsu.edu.ph)
-      if (!email.value.endsWith("@cvsu.edu.ph")) {
-        document.getElementById("emailError").innerText = "Please use your CvSU email";
-        valid = false;
-      }
-
-      // check event name
-      if (eventName.value == "") {
-        document.getElementById("eventNameError").innerText = "Please select an event";
-        valid = false;
-      }
-
-      if (valid == false) {
+      // check the inputs
+      if (username == "" || password == "" || confirm == "" || email == "") {
+        regError.innerText = "Please fill in all fields";
         return;
       }
 
-      // make the text inside the QR code
-      var text = studentNumber.value + " | " + email.value + " | " + eventName.value;
+      if (email.indexOf("@") == -1 || email.indexOf(".") == -1) {
+        regError.innerText = "Please enter a valid email";
+        return;
+      }
 
-      // remove the old QR code first then make a new one
-      qrcodeDiv.innerHTML = "";
-      new QRCode(qrcodeDiv, text);
+      if (password != confirm) {
+        regError.innerText = "Passwords do not match";
+        return;
+      }
 
-      info.innerText = studentNumber.value + " - " + eventName.value;
+      const payload = {
+        username: username,
+        password: password,
+        email: email
+      }
 
-      // hide form and show QR code
-      formBox.style.display = "none";
-      qrBox.style.display = "block";
-    };
+      const response = await fetch("/register", {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
 
-    // go back to the form
-    backBtn.onclick = function () {
-      studentNumber.value = "";
-      email.value = "";
-      eventName.value = "";
-      qrBox.style.display = "none";
-      formBox.style.display = "block";
+      if (response.ok) {
+        if (response.redirected) window.location.href = response.url;
+      } else {
+        const result = await response.json()
+        alert(result.message);
+      }
     };
   </script>
 
-	<script src="form_submission.js"></script>
 </body>
 </html>

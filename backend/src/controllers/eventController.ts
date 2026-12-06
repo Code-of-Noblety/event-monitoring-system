@@ -5,21 +5,20 @@ export async function createEvent(req: Request, res: Response) {
     const admin_id = req.userToken.uid
     const name = req.body.name
     const description = req.body.description
-    const start_date = req.body.start_date
-    const end_date = req.body.end_date
+    const startDate = req.body.startDate
+    const endDate = req.body.endDate
     const venue = req.body.venue
 
     // no validation yet
-    const insertToDb = await Event.create(admin_id, name, description, start_date, end_date, venue);
+    const insertToDb = await Event.create(admin_id, name, description, startDate, endDate, venue);
     if (!insertToDb) return res.status(500).json({message: "Failed to create the event"})
 
     res.status(200).json({message: "Event successfully created"})
 }
 
-// for now doesnt take into account if its past event or incoming
 export async function getUpcomingEvents(req: Request, res: Response) {
-    const events = await Event.getIncomingEventNames();
-    res.json({events: events});
+    const events = await Event.getUpcomingEventNames();
+    res.json(events);
 }
 
 export async function getEvents(req: Request, res: Response) {
@@ -29,32 +28,21 @@ export async function getEvents(req: Request, res: Response) {
 }
 
 export async function updateEvent(req: Request, res: Response) {
-    let eventId = req.params.eventId
-    if (typeof eventId !== "string") return res.status(400).json("No event id provided")
-    const trimmed = eventId.trim();
-    if (!/^\d+$/.test(trimmed)) return res.status(400).json("malformed string integer");
-    const trimmedEventId = Number(trimmed)
-
+    const eventId = req.numericParams!.eventId!
     const name = req.body.name
     const description = req.body.description
-    const start_date = req.body.start_date
-    const end_date = req.body.end_date
+    const startDate = req.body.startDate
+    const endDate = req.body.endDate
     const venue = req.body.venue
 
-    const updateEventResult = await Event.updateEvent(trimmedEventId, name, description, start_date, end_date, venue);
+    const updateEventResult = await Event.updateEvent(eventId, name, description, startDate, endDate, venue);
     if (updateEventResult) return res.status(200).json("Success");
     return res.status(500).json("Unable to update event");
 }
 
 export async function deleteEvent(req: Request, res: Response) {
-    let eventId = req.params.eventId
-    if (typeof eventId !== "string") return res.status(400).json("No event id provided")
-    const trimmed = eventId.trim();
-    if (!/^\d+$/.test(trimmed)) return res.status(400).json("malformed string integer");
-    const trimmedEventId = Number(trimmed)
-    
-    const deleteEventResult = await Event.deleteEvent(trimmedEventId)
+    let eventId = req.numericParams!.eventId!
+    const deleteEventResult = await Event.deleteEvent(eventId)
     if (deleteEventResult) return res.status(200).json("Success");
     return res.status(500).json("Unable to delete event");
-
 }

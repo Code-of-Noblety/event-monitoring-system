@@ -2,12 +2,11 @@ import { type Pool, type ResultSetHeader, type RowDataPacket } from "mysql2/prom
 import { pool } from "../config/database.js";
 
 export interface EventRow extends RowDataPacket {
-    event_id: number,
-    admin_id?: number,
+    eventId: number,
     name: string,
     description: string,
-    start_date: string,
-    end_date: string,
+    startDate: string,
+    endDate: string,
     venue: string,
     registrationCount?: number
 }
@@ -32,11 +31,16 @@ export const Event = {
     async getAllWithRegistrationCount(): Promise<EventRow[]> {
         const [result] = await pool.execute<EventRow[]>(
             `SELECT
-                e.*,
-                COUNT(qr.event_id) AS registrationCount
+                e.event_id as eventId,
+                name,
+                description,
+                start_date as startDate,
+                end_date as endDate,
+                venue,
+                COUNT(sr.event_id) AS registrationCount
             FROM events e
-            LEFT JOIN qr_tokens as qr
-                ON e.event_id = qr.event_id
+            LEFT JOIN student_registrations as sr
+                ON e.event_id = sr.event_id
             GROUP BY e.event_id;`
         )
         return result;
@@ -44,7 +48,14 @@ export const Event = {
     
     async getById(eventId: number): Promise<EventRow | undefined> {
         const [result] = await pool.execute<EventRow[]>(
-            `SELECT * FROM events WHERE event_id = ?`,
+            `SELECT event_id as eventId,
+                event_id as eventId,
+                name,
+                description,
+                start_date as startDate,
+                end_date as endDate,
+                venue
+            FROM events WHERE event_id = ?`,
             [eventId]
         )
         return result[0]
@@ -52,17 +63,23 @@ export const Event = {
 
     async getByName(name: string): Promise<EventRow | undefined> {
         const [result] = await pool.execute<EventRow[]>(
-            `SELECT * FROM events WHERE name = ?`,
+            `SELECT event_id as eventId,
+                name,
+                description,
+                start_date as startDate,
+                end_date as endDate,
+                venue 
+            FROM events WHERE name = ?`,
             [name]
         )
         return result[0]
     },
 
-    async getIncomingEventNames(): Promise<string[]> {
+    async getUpcomingEventNames(): Promise<EventRow[]> {
         const [result] = await pool.execute<EventRow[]>(
-            `SELECT name FROM events WHERE start_date > NOW();`
+            `SELECT event_id as eventId, name FROM events WHERE start_date > UTC_TIMESTAMP() OR end_date < UTC_TIMESTAMP();`
         )
-        return result.map(r => r.name);
+        return result;
     },
 
     async updateEvent(eventId: number, 
@@ -91,7 +108,7 @@ export const Event = {
             [eventId]
         )
         return result.affectedRows !== 0;
-    }
+    },
 }
 
 // Fetch for both staff and admin
