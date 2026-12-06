@@ -1,10 +1,11 @@
--- as root
-CREATE USER 'event_user'@'localhost' IDENTIFIED BY 'set_password'; -- you have to configure the password
+-- you have to configure the password
+-- you can configure the event user, as long as you also configure DB_USER in .env
+CREATE USER 'event_user'@'DB_HOST' IDENTIFIED BY 'set_password'; 
 
 CREATE DATABASE IF NOT EXISTS event_attendance_system;
 USE event_attendance_system;
 
-GRANT ALL PRIVILEGES ON event_attendance_system.* TO 'event_user'@'localhost'; -- for testing
+GRANT ALL PRIVILEGES ON event_attendance_system.* TO 'event_user'@'DB_HOST'; -- for testing
 
 CREATE TABLE IF NOT EXISTS `users` (
   `user_id` int NOT NULL AUTO_INCREMENT,
@@ -12,6 +13,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `email` varchar(254) NOT NULL  UNIQUE,
   `password` varchar(255) NOT NULL,
   `role` varchar(10) DEFAULT 'regular' NOT NULL,
+  `approved` boolean DEFAULT FALSE, 
   PRIMARY KEY (`user_id`)
 );
 
