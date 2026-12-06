@@ -1,6 +1,7 @@
 import { type Request, type Response, type NextFunction } from "express";
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 import 'dotenv/config';
+import { frontendPath } from "../utils/pathHelper.js";
 
 export function auth(req: Request, res: Response, next: NextFunction) {
     const token = req.cookies.token;
@@ -12,17 +13,18 @@ export function auth(req: Request, res: Response, next: NextFunction) {
         return next();
     }
 
-	req.authenticated = true;
     return next()
 }
 
 export function webAuth(req: Request, res: Response, next: NextFunction) {
-    if (!req.authenticated) return res.status(401).redirect('/login');
+    if (!req.userToken) return res.status(401).redirect('/login');
+    if (req.userToken.status !== 'active') return res.status(401).sendFile(frontendPath("require-verification.html"))
     return next();
 }
 
 export function apiAuth(req: Request, res: Response, next: NextFunction) {
-    if (!req.authenticated) return res.status(401).json({message: "Unauthorized."});
+    if (!req.userToken || req.userToken.status !== 'active') return res.status(401).json({message: "Unauthorized."});
+
     return next();
 }
 

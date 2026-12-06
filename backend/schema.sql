@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `email` varchar(254) NOT NULL  UNIQUE,
   `password` varchar(255) NOT NULL,
   `role` varchar(10) DEFAULT 'regular' NOT NULL,
-  `approved` boolean DEFAULT FALSE, 
+  `status` varchar(20) DEFAULT 'pending', 
   PRIMARY KEY (`user_id`)
 );
 

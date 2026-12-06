@@ -6,7 +6,8 @@ export interface UserRow extends RowDataPacket {
 	username: string,
 	email: string,
 	password: string,
-	role: string
+	role: string,
+	status: string
 }
 
 export const UserModel = {
@@ -26,7 +27,8 @@ export const UserModel = {
 				username,
 				email,
 				password,
-				role
+				role,
+				status
 			FROM users 
 			WHERE username = ? OR email = ?`, 
 			[s, s]);
@@ -40,7 +42,8 @@ export const UserModel = {
 				username,
 				email,
 				password,
-				role
+				role,
+				status
 			FROM users 
 			WHERE user_id = ?`, 
 			[id]);

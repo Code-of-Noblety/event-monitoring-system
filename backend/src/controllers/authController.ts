@@ -1,5 +1,5 @@
 import { UserModel, type UserRow } from "../models/User.js";
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import type { Request, Response } from "express";
 import { frontendPath } from "../utils/pathHelper.js";
 import jwt from 'jsonwebtoken';
@@ -36,7 +36,7 @@ export async function handleLoginRequest(req: Request, res: Response) {
 	if (!isMatch) return res.status(401).json({message: "Incorrect username/email or password"});
 	
 	// below must be checked if theres secret key
-	const token = jwt.sign({uid: fetchedUser.userId, role: fetchedUser.role}, process.env.JWT_SECRET_KEY!, { expiresIn: "1d" });
+	const token = jwt.sign({uid: fetchedUser.userId, role: fetchedUser.role, status: fetchedUser.status}, process.env.JWT_SECRET_KEY!, { expiresIn: "1d" });
 	tokenToCookie(res, token);
 
 	res.redirect('/main');
@@ -54,7 +54,7 @@ export async function handleRegisterRequest(req: Request, res: Response) {
 	if (!fetchedUser) {return res.status(409).json({message: "Failed to register in database. Please contact the developer."})};
 	
 	// below must be checked if theres secret key
-	const token = jwt.sign({uid: fetchedUser.userId, role: fetchedUser.role}, process.env.JWT_SECRET_KEY!, { expiresIn: "1d" });
+	const token = jwt.sign({uid: fetchedUser.userId, role: fetchedUser.role, status: fetchedUser.status}, process.env.JWT_SECRET_KEY!, { expiresIn: "1d" });
 	tokenToCookie(res, token);
 
 	res.redirect('/main');

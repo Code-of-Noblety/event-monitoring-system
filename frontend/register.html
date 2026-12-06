@@ -88,12 +88,10 @@
         body: JSON.stringify(payload)
       });
 
-      if (response.ok) {
-        if (response.redirected) window.location.href = response.url;
-      } else {
-        const result = await response.json()
-        alert(result.message);
-      }
+      if (response.redirected) window.location.href = response.url;
+
+      const result = await response.json()
+      alert(result.message);
     };
   </script>
 
