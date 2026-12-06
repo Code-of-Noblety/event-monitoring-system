@@ -31,5 +31,19 @@ export const UserModel = {
 			WHERE username = ? OR email = ?`, 
 			[s, s]);
     	return result[0];
+	},
+	
+	async getById(id: number): Promise<UserRow | undefined> {
+		const [result] = await pool.execute<UserRow[]>(
+			`SELECT 
+				user_id AS userId,
+				username,
+				email,
+				password,
+				role
+			FROM users 
+			WHERE user_id = ?`, 
+			[id]);
+    	return result[0];
 	}
 }

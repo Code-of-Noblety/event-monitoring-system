@@ -407,7 +407,7 @@ button {
 }
 
 .bar-group .bar {
-  width: 100%;
+  width: 50%;
   background: #2563eb;
   border-radius: 6px 6px 0 0;
 }
@@ -1108,3 +1108,11 @@ body.login-page {
   font-size: 11px;
   margin-top: 18px;
 }
+
+/* student page */
+.course-row { display: flex; align-items: center; gap: 8px; }
+.course-row input { width: 70px; text-align: center; }
+.course-prefix { font-weight: 600; }
+
+.table-scroll { max-height: 340px; overflow-y: auto; }   /* about 5 rows, adjust to taste */
+.table-scroll thead th { position: sticky; top: 0; z-index: 1; background: #fff; }
