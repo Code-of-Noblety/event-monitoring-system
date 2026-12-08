@@ -120,5 +120,19 @@ export const StudentModel = {
 			added: result.affectedRows,
 			duplicates: studentArr.length - result.affectedRows
 		}
+	},
+
+	async batchDelete(ids: number[]): Promise<{ok: boolean, affectedRows?: number, errMessage?: string} >{
+		try {
+			// one "?" per id: IN (?, ?, ?)
+			const placeholders = ids.map(() => "?").join(", ");
+			const sql = `DELETE FROM students WHERE student_number IN (${placeholders})`;
+
+			const [result] = await pool.execute<ResultSetHeader>(sql, ids);
+
+			return {ok: true, affectedRows: result.affectedRows}
+		} catch (err: any) {
+			return {ok: false, errMessage: err.message}
+		}
 	}
 } 

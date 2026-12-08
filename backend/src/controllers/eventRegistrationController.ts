@@ -13,10 +13,15 @@ export async function handleStudentRegistration(req: Request, res: Response) {
 	const b: StudentRegistrationEntry = req.body;
 	// VALIDATION
 	const student = await StudentModel.get(b.studentNumber);
-	if (!student) return res.status(400).json({message: "Invalid participant data. Hint: Make sure there is no typo and using the organization's email."});
+	if (!student) return res.status(400).json({message: "Invalid student number. Contact the administrators if this is your student number."});
 
 	const event = await Event.getById(b.eventId);
 	if (event === undefined) return res.status(400).json({message: "Invalid event name"});
+
+	const now = new Date();
+	const eventEndDate = new Date(event.endDate)
+	if (now > eventEndDate) return res.status(400).json({message: "Event already ended."});
+
 
 	// QR CODE
 	const JSONdata = JSON.stringify(b);

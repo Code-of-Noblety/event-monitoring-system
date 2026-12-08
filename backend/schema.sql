@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS `users` (
   `username` varchar(30) NOT NULL UNIQUE,
   `email` varchar(254) NOT NULL  UNIQUE,
   `password` varchar(255) NOT NULL,
-  `role` varchar(10) DEFAULT 'regular' NOT NULL,
-  `status` varchar(20) DEFAULT 'pending', 
+  `role` ENUM('user', 'admin') DEFAULT 'user' NOT NULL,
+  `status` ENUM('pending', 'active', 'suspended') DEFAULT 'pending' NOT NULL, 
   PRIMARY KEY (`user_id`)
 );
 

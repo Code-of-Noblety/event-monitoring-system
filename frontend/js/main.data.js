@@ -4,6 +4,9 @@ let students = [];
 let attendance = [];      // EventAttendance[] for the event currently selected
 let loadToken = 0;        // ignores stale responses if the event changes mid-request
 
+var selectedStudents = {};   // student no. -> true
+var shownStudents = [];      // rows currently visible (set by renderStudents)
+
 let overviewData = {
 	ev: undefined,
 	total: 0,

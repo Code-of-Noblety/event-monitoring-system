@@ -10,7 +10,8 @@ const studentAPI = {
   create: () => "/api/students/create",
   batchCreate: () => "/api/students/batch-create",
   update:     (studentNumber) => `/api/students/update/${studentNumber}`,
-  remove:     (studentNumber) => `/api/students/delete/${studentNumber}`
+  remove:     (studentNumber) => `/api/students/delete/${studentNumber}`,
+  batchRemove: () => "/api/students/batch-delete"
 }
 
 
@@ -30,6 +31,11 @@ const certificateAPI = {
 const overviewAPI = {
   getRegistrationCounts: () => '/api/registration/get-counts',
   getRecentAttendance: (eventId) => `/api/registration/get-recent-attendance/${eventId}`
+}
+
+// setting up user API
+const userAPI = {
+  updateUser: (userId) => `/api/users/update/${userId}` // PATCH REQUEST
 }
 
 

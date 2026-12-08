@@ -169,7 +169,6 @@
 
         <section class="card space">
           <div class="toolbar">
-            <button class="btn-small" id="student-refresh" onclick="refreshStudents()" title="Reload students">⟳ Refresh</button>
             <input type="text" id="student-search" placeholder="Search name, number or section" oninput="renderStudents()">
             <select id="student-year" onchange="renderStudents()">
               <option value="all">All year levels</option>
@@ -180,6 +179,16 @@
             </select>
             <select id="student-section" onchange="renderStudents()"></select>
             <span class="grow" id="student-count"></span>
+          </div>
+        </section>
+        
+        <section class="card space">
+          <div class="toolbar">
+            <button class="btn-small" id="student-refresh" onclick="refreshStudents()" title="Reload students">⟳ Refresh</button>
+            <button class="btn-small btn-red" id="student-delete-selected" disabled>Delete selected (0)</button>
+            <label>
+              <input type="checkbox" id="student-select-all"> Select all
+            </label>
           </div>
         </section>
 

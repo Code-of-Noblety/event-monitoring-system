@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Register</title>
+	<title>Event registration</title>
 	<link rel="stylesheet" href="student.css">
 
 	<style>
@@ -61,13 +61,12 @@
     var info = document.getElementById("info");
 
     async function onPageLoad(e) {
-			const response = await fetch("/api/events/get-upcoming-events");
+			const response = await fetch("/api/events/get-active-events");
 			if (!response.ok) {
 				alert("getting event names unsuccessful")
 			}
 
 			const result = await response.json();
-      console.log(result)
 
 			for (const e of result) {
 				const option = new Option(e.name, e.eventId);
@@ -90,12 +89,6 @@
         document.getElementById("studentNumberError").innerText = "Student number must be 9 digits";
         valid = false;
       }
-
-      // check email (should end with @cvsu.edu.ph)
-      // if (!email.value.endsWith("@cvsu.edu.ph")) {
-      //   document.getElementById("emailError").innerText = "Please use your CvSU email";
-      //   valid = false;
-      // }
 
       // check event name
       if (eventName.value == "") {

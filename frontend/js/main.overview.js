@@ -50,7 +50,7 @@
 
       $("ov-tag").textContent = ev && getEventStatus(ev) == "Ongoing" ? "LIVE NOW" : (ev ? getEventStatus(ev) : "NO EVENT");
       $("ov-name").textContent = ev ? ev.name : "No ongoing event yet";
-      $("ov-info").textContent = ev ? "📅 " + formatDateTime(ev.startDate) + "   📍 " + ev.venue : "";
+      $("ov-info").textContent = ev ? "📅 " + formatDateTime(ev.startDate) + "   📍 " + (ev.venue ? ev.venue : "No venue") : "";
       $("ov-pct").textContent = pct;
       $("ov-fill").style.width = pct + "%";
       $("ov-count").textContent = present + " / " + total;

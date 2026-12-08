@@ -52,3 +52,17 @@ export async function batchCreateStudents(req: Request, res: Response) {
 	const result = await StudentModel.batchCreate(studentArr);
 	res.status(200).json({message: "success", data: result});
 }
+
+export async function batchDeleteStudents(req: Request, res: Response) {
+	const { ids } = req.body
+	if (!Array.isArray(ids) || ids.length === 0) {
+		return res.status(400).json({ message: "ids must be a non-empty array" });
+	}
+
+	const result = await StudentModel.batchDelete(ids)
+	if (result.ok) {
+		res.status(200).json({message: `Deleted ${result.affectedRows} students in masterlist.`});
+	} else {
+		res.status(500).json({message: result.errMessage});
+	}
+}
