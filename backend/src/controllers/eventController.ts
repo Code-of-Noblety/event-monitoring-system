@@ -16,8 +16,8 @@ export async function createEvent(req: Request, res: Response) {
     res.status(200).json({message: "Event successfully created"})
 }
 
-export async function getUpcomingEvents(req: Request, res: Response) {
-    const events = await Event.getUpcomingEventNames();
+export async function getActiveEvents(req: Request, res: Response) {
+    const events = await Event.getActiveEventNames();
     res.json(events);
 }
 

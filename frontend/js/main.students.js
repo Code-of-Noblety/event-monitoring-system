@@ -56,9 +56,17 @@ function renderStudents() {
 	// sort by year, then section, then last name
 	shown.sort(function (a, b) {
 		if (a.year != b.year) { return a.year - b.year; }
-		if (a.section != b.section) { return a.section.localeCompare(b.section); }
+		if (a.section != b.section) { return a.section - b.section; }
 		return a.last.localeCompare(b.last);
 	});
+
+  // remember what's visible; unselect anything that was filtered out
+	shownStudents = shown;
+	var visible = {};
+	for (var v = 0; v < shown.length; v++) { visible[shown[v].no] = true; }
+	for (var no in selectedStudents) {
+		if (!visible[no]) { delete selectedStudents[no]; }
+	}
 
 	// count students per year and per section
 	var yearCounts = {};
@@ -73,7 +81,7 @@ function renderStudents() {
 	var html = "";
 	var currentYear = null;
 	var currentSection = null;
-	var tableHead = '<table><thead><tr><th>STUDENT NO.</th><th>LAST NAME</th><th>GIVEN NAME</th><th>MIDDLE NAME</th><th>ACTIONS</th></tr></thead><tbody>';
+  var tableHead = '<table><thead><tr><th style="width:32px"></th><th>STUDENT NO.</th><th>LAST NAME</th><th>GIVEN NAME</th><th>MIDDLE NAME</th><th>ACTIONS</th></tr></thead><tbody>';
 	var tableEnd = '</tbody></table></div></div>';
 
 	for (var m = 0; m < shown.length; m++) {
@@ -95,7 +103,9 @@ function renderStudents() {
 		currentSection = t.section;
 		}
 
-		html += '<tr><td>' + esc(t.no) + '</td><td>' + esc(t.last) + '</td><td>' + esc(t.given) + '</td><td>' + esc(t.middle) + '</td>' +
+		html += '<tr><td><input type="checkbox" class="student-check" value="' + esc(t.no) + '"' +
+		(selectedStudents[t.no] ? ' checked' : '') + ' onchange="toggleStudent(this)"></td>' +
+		'<td>' + esc(t.no) + '</td><td>' + esc(t.last) + '</td><td>' + esc(t.given) + '</td><td>' + esc(t.middle) + '</td>' +
 		'<td class="actions">' +
 		'<button class="btn-small" onclick="openStudentForm(\'' + t.no + '\')">Edit</button>' +
 		'<button class="btn-small btn-red" onclick="deleteStudent(\'' + t.no + '\')">Delete</button></td></tr>';
@@ -126,7 +136,7 @@ async function saveStudent(oldNo) {
 	var email = $("s-email").value.trim()
 
 	if (no == "" || last == "" || given == "" || email == "") {
-	alert("Student number, last name and given name are required."); return;
+	alert("Student number, last name, given name, and email are required."); return;
 	}
 	if (no != oldNo && findStudent(no)) {
 	alert("That student number already exists."); return;
@@ -348,3 +358,59 @@ if (!$("student-groups")) {
   renderStudents();
 }
 
+function updateSelectionUI() {
+	var n = Object.keys(selectedStudents).length;
+	var all = $("student-select-all");
+	all.disabled = shownStudents.length === 0;
+	all.checked = shownStudents.length > 0 && n === shownStudents.length;
+	all.indeterminate = n > 0 && n < shownStudents.length;
+
+	var btn = $("student-delete-selected");
+	btn.disabled = n === 0;
+	btn.textContent = "Delete selected (" + n + ")";
+}
+
+function toggleStudent(box) {
+	if (box.checked) { selectedStudents[box.value] = true; }
+	else { delete selectedStudents[box.value]; }
+	updateSelectionUI();
+}
+
+// select all only affects the rows currently shown
+function toggleSelectAll(checked) {
+	for (var i = 0; i < shownStudents.length; i++) {
+		if (checked) { selectedStudents[shownStudents[i].no] = true; }
+		else { delete selectedStudents[shownStudents[i].no]; }
+	}
+	var boxes = document.querySelectorAll(".student-check");
+	for (var j = 0; j < boxes.length; j++) { boxes[j].checked = checked; }
+	updateSelectionUI();
+}
+
+async function deleteSelectedStudents() {
+	var ids = Object.keys(selectedStudents);
+	if (ids.length === 0) { return; }
+	if (!confirm("Delete " + ids.length + " selected student(s)? This cannot be undone.")) { return; }
+
+	var btn = $("student-delete-selected");
+	btn.disabled = true;   // prevent double clicks while the request runs
+	btn.textContent = "Deleting...";
+
+	try {
+		await apiRequest(studentAPI.batchRemove(), {
+			method: "DELETE",
+			body: JSON.stringify({ ids: ids })
+		});
+		students = students.filter(function (s) { return !selectedStudents[s.no]; });
+		selectedStudents = {};
+		renderStudents();
+	} catch (err) {
+		alert("Could not delete students: " + err.message);
+	} finally {
+		updateSelectionUI();   // always reset the button + select-all state
+	}
+}
+
+// wire up once (e.g. where you set up your other listeners)
+$("student-select-all").addEventListener("change", function () { toggleSelectAll(this.checked); });
+$("student-delete-selected").addEventListener("click", deleteSelectedStudents);

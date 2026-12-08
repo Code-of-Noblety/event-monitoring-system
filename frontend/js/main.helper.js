@@ -83,10 +83,17 @@
     }
 
     function currentEvent() {
+      let earliest = null;
+      const now = new Date() 
       for (var i = 0; i < events.length; i++) {
-        if (getEventStatus(events[i]) === "Ongoing") { return events[i]; }
+        const evStartDate = new Date(events[i].startDate);
+        const evEndDate = new Date(events[i].endDate);
+        const earliestStartDate = earliest != null ? new Date(earliest.startDate) : null
+
+        if (now <= evEndDate && (earliestStartDate === null || evStartDate < earliestStartDate)) earliest = events[i];
       }
-      return events[0] || null;
+
+      return earliest;
     }
 
     function statusClass(status) {

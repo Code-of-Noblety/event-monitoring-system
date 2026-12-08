@@ -1,11 +1,13 @@
 import path from 'node:path';
-// import { fileURLToPath } from 'node:url';
-// import { dirname } from 'node:path';
-// const __dirname = dirname(fileURLToPath(import.meta.url));
+import 'dotenv/config'
 
-const projectRoot = process.cwd(); 
+const FRONTEND_DIR = path.resolve(
+    process.cwd(),
+    process.env.FRONTEND_DIR ?? '../frontend'
+);
 
-export function frontendPath(dir: string | undefined = undefined) {
-	if (!dir) return path.join(projectRoot, '..', 'frontend')
-	return path.join(projectRoot, '..', 'frontend', dir) 
+export function frontendPath(dir?: string) {
+    return dir
+        ? path.join(FRONTEND_DIR, dir)
+        : FRONTEND_DIR;
 }

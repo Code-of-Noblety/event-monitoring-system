@@ -1,4 +1,4 @@
-import { type Pool, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
+import { type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 import { pool } from "../config/database.js";
 
 export interface EventRow extends RowDataPacket {
@@ -75,9 +75,9 @@ export const Event = {
         return result[0]
     },
 
-    async getUpcomingEventNames(): Promise<EventRow[]> {
+    async getActiveEventNames(): Promise<EventRow[]> {
         const [result] = await pool.execute<EventRow[]>(
-            `SELECT event_id as eventId, name FROM events WHERE start_date > UTC_TIMESTAMP() OR end_date < UTC_TIMESTAMP();`
+            `SELECT event_id as eventId, name FROM events WHERE UTC_TIMESTAMP() < end_date;`
         )
         return result;
     },

@@ -70,6 +70,9 @@ function renderRegistrations(ev) {
   $("reg-count").textContent = total ? `Showing ${shown} of ${total}` : "";   // <-- new
   $("reg-body").innerHTML = rows ||
     `<tr><td colspan="8">${filtersActive() ? "No students match your filters." : "No participants for this event."}</td></tr>`;   // <-- new
+
+  const scannerEventText = $("scanner-current-event")
+  if (scannerEventText) scannerEventText.textContent = ev.name
 }
 
 async function removeRegistration(btn) {
@@ -141,6 +144,8 @@ const SCANNER_HTML = `
     <button class="btn-small btn-red" onclick="closeScanner()">✕ Close scanner</button>
   </div>
   <div class="scanner-body">
+    <h2>Selected event: <span id="scanner-current-event"></span></h2>
+    <br>
     <div class="camera-frame">
       <video id="scan-video" playsinline muted></video>
       <div class="scan-guide"></div>
