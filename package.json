@@ -1,0 +1,23 @@
+{
+  "name": "event-monitoring-system-production",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "npm install --prefix backend && npm run build --prefix backend",
+    "dev": "tsx watch backend/src/app.ts",
+    "start": "node backend/dist/app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Code-of-Noblety/event-monitoring-system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Code-of-Noblety/event-monitoring-system/issues"
+  },
+  "homepage": "https://github.com/Code-of-Noblety/event-monitoring-system#readme"
+}
