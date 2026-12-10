@@ -28,7 +28,7 @@
     </nav>
 
     <div class="sidebar-bottom">
-      <a href="#" class="settings">⚙️ Settings</a>
+      <a href="#" class="settings" data-tab="settings" onclick="return openSettings()">⚙️ Settings</a>
       <div class="user">
         <div class="avatar">ACS</div>
         <div>
@@ -245,6 +245,134 @@
           </table>
         </section>
       </div>
+
+      <!-- ################ SETTINGS ################ -->
+      <div class="tab" id="tab-settings">
+        <p class="blue-text">System preferences</p>
+        <div class="page-title">
+          <div>
+            <h1>Settings</h1>
+            <p>Manage your account, display, and the defaults used by Events, Students and Registrations.</p>
+          </div>
+          <span class="settings-msg" id="settings-msg"></span>
+        </div>
+
+        <!-- Account (read from the system) -->
+        <section class="card space">
+          <div class="profile">
+            <div class="profile-avatar" id="set-avatar">A</div>
+            <div>
+              <h3 id="set-username">—</h3>
+              <div class="chips">
+                <span class="chip" id="set-org">—</span>
+                <span class="chip" id="set-campus">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><h4>Log out</h4><p>End your session on this device.</p></div>
+            <button class="btn-small btn-red" onclick="logout()">Log out</button>
+          </div>
+        </section>
+
+        <!-- Appearance -->
+        <section class="card space">
+          <div class="set-head">
+            <div class="set-icon">🎨</div>
+            <div><h3>Appearance</h3><p>Changes how the dashboard looks on this device.</p></div>
+          </div>
+          <div class="setting-row">
+            <div><h4>Text size</h4><p>Scales the page content.</p></div>
+            <select id="set-textSize" onchange="ACSSettings.set('textSize', this.value)">
+              <option value="small">Small</option>
+              <option value="normal">Default</option>
+              <option value="large">Large</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><h4>Table density</h4><p>Compact fits more rows in Events, Students and Registrations.</p></div>
+            <select id="set-density" onchange="ACSSettings.set('density', this.value)">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><h4>Show today's date</h4><p>The date under the page title.</p></div>
+            <label class="switch"><input type="checkbox" id="set-showDate" onchange="ACSSettings.set('showDate', this.checked)"><span></span></label>
+          </div>
+        </section>
+
+        <!-- Defaults for the system's own pages -->
+        <section class="card space">
+          <div class="set-head">
+            <div class="set-icon">🧭</div>
+            <div><h3>Dashboard defaults</h3><p>Applied to the Overview, Events and Students pages.</p></div>
+          </div>
+          <div class="setting-row">
+            <div><h4>Start page</h4><p>The tab opened when the dashboard loads.</p></div>
+            <select id="set-startPage" onchange="ACSSettings.set('startPage', this.value)">
+              <option value="overview">Overview</option>
+              <option value="events">Events</option>
+              <option value="students">Students</option>
+              <option value="registrations">Registrations</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><h4>Auto-refresh data</h4><p>Reloads events, students and attendance automatically.</p></div>
+            <select id="set-autoRefresh" onchange="ACSSettings.set('autoRefresh', this.value)">
+              <option value="0">Off</option>
+              <option value="30">Every 30 seconds</option>
+              <option value="60">Every minute</option>
+              <option value="300">Every 5 minutes</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><h4>Default events filter</h4><p>Shown first in the Events tab.</p></div>
+            <select id="set-eventFilter" onchange="ACSSettings.set('eventFilter', this.value)">
+              <option value="All">All events</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Ongoing">Ongoing</option>
+              <option value="Completed">Past (Completed)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><h4>Default year level</h4><p>Shown first in the Students masterlist.</p></div>
+            <select id="set-studentYear" onchange="ACSSettings.set('studentYear', this.value)">
+              <option value="all">All year levels</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- System data (read from the system) -->
+        <section class="card space">
+          <div class="set-head">
+            <div class="set-icon">📊</div>
+            <div><h3>System data</h3><p>Current records loaded in the dashboard.</p></div>
+          </div>
+          <div class="sys-grid">
+            <div class="sys-tile"><small>Events</small><strong id="set-events">—</strong></div>
+            <div class="sys-tile"><small>Students</small><strong id="set-students">—</strong></div>
+            <div class="sys-tile"><small>Registrations (current event)</small><strong id="set-regs">—</strong></div>
+          </div>
+          <div class="setting-row">
+            <div><h4>Reload data</h4><p>Fetch the latest events, students and attendance.</p></div>
+            <button class="btn-small" id="set-refresh" onclick="ACSSettings.refreshAll()">⟳ Refresh all data</button>
+          </div>
+        </section>
+
+        <!-- Reset -->
+        <section class="card space danger">
+          <div class="setting-row">
+            <div><h4>Reset settings</h4><p>Restore every option on this page to its default.</p></div>
+            <button class="btn-small btn-red" onclick="ACSSettings.reset()">Reset to defaults</button>
+          </div>
+        </section>
+      </div>
+
     </main>
   </div>
 
@@ -269,6 +397,186 @@
   <script src="js/main.events.js"></script>
   <script src="js/main.students.js"></script>
   <script src="js/main.registration.js"></script>
+
+  <!-- ================= SETTINGS ================= -->
+  <script>
+    // Preferences are saved in the browser (localStorage). Everything shown in the
+    // Settings tab is read from the running system, and the options act on real
+    // parts of the dashboard (event filter, student year filter, refresh, tables, header).
+    var ACSSettings = (function () {
+      var KEY = "acs-settings";
+      var defaults = {
+        textSize: "normal",      // small | normal | large
+        density: "comfortable",  // comfortable | compact
+        showDate: true,          // date under the page title
+        startPage: "overview",   // tab opened after login
+        autoRefresh: "0",        // seconds, 0 = off
+        eventFilter: "All",      // default for the Events filter
+        studentYear: "all"       // default for the Students year filter
+      };
+      var s = load();
+      var timer = null;
+      var msgTimer = null;
+
+      function $id(id) { return document.getElementById(id); }
+
+      function load() {
+        try {
+          return Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}"));
+        } catch (e) {
+          return Object.assign({}, defaults);
+        }
+      }
+
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+      }
+
+      function say(text) {
+        var el = $id("settings-msg");
+        if (!el) return;
+        el.textContent = text;
+        clearTimeout(msgTimer);
+        msgTimer = setTimeout(function () { el.textContent = ""; }, 1800);
+      }
+
+      // apply every setting to the page
+      function apply() {
+        var b = document.body;
+        b.classList.toggle("text-small", s.textSize === "small");
+        b.classList.toggle("text-large", s.textSize === "large");
+        b.classList.toggle("compact", s.density === "compact");
+
+        var date = $id("today-date");
+        if (date) date.style.display = s.showDate ? "" : "none";
+
+        clearInterval(timer);
+        var secs = parseInt(s.autoRefresh, 10);
+        if (secs > 0) {
+          timer = setInterval(function () {
+            if (!document.hidden && typeof start === "function") start();
+          }, secs * 1000);
+        }
+      }
+
+      // put the saved defaults into the real filters of the Events / Students tabs
+      function applyFilters(rerender) {
+        var ef = $id("event-filter");
+        if (ef) {
+          ef.value = s.eventFilter;
+          if (rerender && typeof renderEvents === "function") { try { renderEvents(); } catch (e) {} }
+        }
+        var sy = $id("student-year");
+        if (sy) {
+          sy.value = s.studentYear;
+          if (rerender && typeof renderStudents === "function") { try { renderStudents(); } catch (e) {} }
+        }
+      }
+
+      // show the saved values in the Settings form
+      function syncForm() {
+        for (var key in defaults) {
+          var el = $id("set-" + key);
+          if (!el) continue;
+          if (el.type === "checkbox") el.checked = !!s[key];
+          else el.value = s[key];
+        }
+      }
+
+      // information that comes from the system
+      function text(id) {
+        var el = $id(id);
+        return el ? el.textContent.trim() : "";
+      }
+
+      function updateInfo() {
+        var brand = document.querySelector(".brand-text h2");
+        var campus = document.querySelector(".brand-text small");
+        var put = function (id, v) { var el = $id(id); if (el) el.textContent = v || "—"; };
+
+        var name = text("username");
+        put("set-username", name);
+        put("set-avatar", name ? name.charAt(0) : "A");
+        put("set-org", brand ? brand.textContent.trim() : "");
+        put("set-campus", campus ? campus.textContent.trim() : "");
+        put("set-events", text("ov-events"));
+        put("set-students", text("ov-students"));
+        put("set-regs", text("ov-total"));
+      }
+
+      function set(key, value) {
+        s[key] = value;
+        save();
+        apply();
+        if (key === "eventFilter" || key === "studentYear") applyFilters(true);
+        say("✓ Saved");
+      }
+
+      function reset() {
+        s = Object.assign({}, defaults);
+        save();
+        apply();
+        applyFilters(true);
+        syncForm();
+        say("✓ Settings reset");
+      }
+
+      async function refreshAll() {
+        var btn = $id("set-refresh");
+        if (!btn || typeof start !== "function") return;
+        btn.disabled = true;
+        btn.textContent = "⟳ Loading...";
+        try { await start(); } finally {
+          btn.disabled = false;
+          btn.textContent = "⟳ Refresh all data";
+          updateInfo();
+          say("✓ Data refreshed");
+        }
+      }
+
+      function init() {
+        apply();
+        applyFilters(false);
+        syncForm();
+
+        // leaving Settings through any sidebar tab hides the Settings page
+        document.querySelectorAll(".menu a").forEach(function (a) {
+          a.addEventListener("click", closeSettings);
+        });
+
+        // open the saved start page once the dashboard has loaded
+        window.addEventListener("load", function () {
+          if (s.startPage && s.startPage !== "overview" && typeof showTab === "function") {
+            showTab(s.startPage);
+          }
+        });
+      }
+
+      return { set: set, reset: reset, refreshAll: refreshAll, updateInfo: updateInfo, init: init };
+    })();
+
+    // open / close the Settings tab
+    function openSettings() {
+      document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+      document.querySelectorAll(".menu a").forEach(function (a) { a.classList.remove("active"); });
+
+      document.getElementById("tab-settings").classList.add("active");
+      document.querySelector(".settings").classList.add("active");
+      document.getElementById("page-name").textContent = "Settings";
+
+      ACSSettings.updateInfo();
+      return false;
+    }
+
+    function closeSettings() {
+      var tab = document.getElementById("tab-settings");
+      if (tab) tab.classList.remove("active");
+      var link = document.querySelector(".settings");
+      if (link) link.classList.remove("active");
+    }
+
+    ACSSettings.init();
+  </script>
 
   <script>
     // ================= START =================
