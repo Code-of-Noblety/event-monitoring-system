@@ -1,4 +1,4 @@
-# event-monitoring-system
+# Event Monitoring System
 
 An event monitoring system that utilizes qr code for registration and attendance. 
 
