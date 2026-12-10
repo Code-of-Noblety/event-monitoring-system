@@ -1,11 +1,10 @@
--- you have to configure the password
--- you can configure the event user, as long as you also configure DB_USER in .env
-CREATE USER 'event_user'@'DB_HOST' IDENTIFIED BY 'set_password'; 
+-- vvv Configure this in .env
+CREATE USER 'DB_USER'@'DB_HOST' IDENTIFIED BY 'DB_PASSWORD'; 
 
-CREATE DATABASE IF NOT EXISTS event_attendance_system;
-USE event_attendance_system;
+CREATE DATABASE IF NOT EXISTS DB_DATABASE;
+USE DB_DATABASE;
 
-GRANT ALL PRIVILEGES ON event_attendance_system.* TO 'event_user'@'DB_HOST'; -- for testing
+GRANT ALL PRIVILEGES ON DB_DATABASE.* TO 'DB_USER'@'DB_HOST';
 
 CREATE TABLE IF NOT EXISTS `users` (
   `user_id` int NOT NULL AUTO_INCREMENT,

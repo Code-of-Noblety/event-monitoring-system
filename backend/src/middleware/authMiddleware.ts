@@ -1,6 +1,5 @@
 import { type Request, type Response, type NextFunction } from "express";
 import jwt, { type JwtPayload } from 'jsonwebtoken';
-import 'dotenv/config';
 import { frontendPath } from "../utils/pathHelper.js";
 
 export function auth(req: Request, res: Response, next: NextFunction) {
