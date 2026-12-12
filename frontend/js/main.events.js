@@ -100,6 +100,7 @@ async function saveEvent(id) {
     }
     closeModal();
     await loadEvents();
+    await initialize();
   } catch (error) {
     alert("Could not save event: " + error.message);
     btn.disabled = false;
@@ -111,7 +112,7 @@ async function deleteEvent(id) {
   if (!confirm("Delete this event and its registrations?")) { return; }
   try {
     await apiRequest(eventAPI.remove(id), { method: "DELETE" });
-    await loadEvents();
+    await initialize();
   } catch (error) {
     alert("Could not delete event: " + error.message);
   }

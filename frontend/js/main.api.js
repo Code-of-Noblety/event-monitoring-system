@@ -20,7 +20,7 @@ const registrationAPI = {
   scan: (eventId) => `/api/registration/mark-attendance-qr/${eventId}`,
   markAttendance: (eventId, studentNumber) => `/api/registration/mark-attendance/${eventId}/${studentNumber}`,
   unmarkAttendance: (eventId, studentNumber) => `/api/registration/unmark-attendance/${eventId}/${studentNumber}`,
-  deleteRegistration: (eventId, studentNumber) => `/api/registration/delete/${eventId}/${studentNumber}` // currently unused, see notes
+  deleteRegistration: (eventId, studentNumber) => `/api/registration/delete/${eventId}/${studentNumber}`
 };
 
 const certificateAPI = {

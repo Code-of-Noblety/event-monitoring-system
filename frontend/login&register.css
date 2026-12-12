@@ -3,7 +3,7 @@
    ===================================================== */
 
 /* Page background and centering */
-body.login-page {
+body.login-page, body.not-found-page, body.unverified-user-page {
   background: #979897;
   color: white;
   font-family: Arial, sans-serif;
@@ -17,12 +17,29 @@ body.login-page {
   align-items: center;
   background-color: #2f5848;   /* shows if the picture is missing */
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),   /* dark layer so the form is easy to read */
+    linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),   /* dark layer so the form is easy to read */
     url("campus.jpg");                                           /* change this if your picture has another name */
   background-size: cover;       /* fills the whole screen without stretching */
   background-position: center;
   background-repeat: no-repeat;
   background-attachment: fixed;
+}
+
+body.not-found-page, body.unverified-user-page {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),   /* dark layer so the form is easy to read */
+    url("campus.jpg"); 
+  flex-direction: column;
+}
+
+.logout-button {
+  height: 40px;
+  border: none;
+  border-radius: 20px;
+  background: #6aa9a4;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 
@@ -48,8 +65,9 @@ body.login-page {
   border-radius: 0 200px 200px 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  text-align: center;
   animation: slideFromRight 0.7s ease;   /* comes from the register side */
 }
 
@@ -60,13 +78,13 @@ body.login-page {
 }
 
 .login-card .login-logo {
-  align-self: flex-start;
+  /* align-self: flex-start; */
   font-size: 12px;
   color: #171718;
 }
 
 .login-card .login-small {
-  align-self: flex-start;
+  /* align-self: flex-start; */
   font-size: 9px;
   color: #333;
 }
@@ -268,6 +286,8 @@ body.login-page {
   }
 
   .login-card input {
+    width: 90%;
+    align-self: center;
     height: 44px;
     font-size: 16px;
     padding: 0 18px;

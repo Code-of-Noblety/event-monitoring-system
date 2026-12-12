@@ -115,7 +115,7 @@ export const EventRegistrationModel = {
 
     async delete(eventId: number, studentNumber: number): Promise<Boolean>{
         const [result] = await pool.execute<ResultSetHeader>(
-            `UPDATE student_registrations SET attendance_date = NULL WHERE event_id = ? AND student_number = ?`,
+            `DELETE FROM student_registrations WHERE event_id = ? AND student_number = ?`,
             [eventId, studentNumber]
         )
 

@@ -129,9 +129,8 @@
 
     function openAttendance() {
       var ev = currentEvent();
-      if (ev) { $("reg-event").value = ev.id; }
+      if (ev) { $("reg-event").value = ev.eventId; }
       showTab("registrations");
-      renderRegistrations();
     }
 
     // ================= MODAL =================
@@ -162,4 +161,28 @@
     if (row.attendanceDate) { return "Present"; }
     return ended ? "Absent" : "Registered";
   }
+
+  function eventLabel(ev) {
+      const text = formatDateRange(ev.startDate, ev.endDate)
+      return esc(ev.name) + (text ? " (" + text + ")" : "");
+    }
+
+  function fillEventSelects() {
+      var ids = ["reg-event"];
+      for (var k = 0; k < ids.length; k++) {
+        var sel = $(ids[k]);
+        var old = sel.value;
+        var html = "";
+
+        for (var i = 0; i < events.length; i++) {
+          html += '<option value="' + events[i].eventId + '">' + eventLabel(events[i]) + '</option>';
+        }
+        sel.innerHTML = html;
+        if (old && findEvent(old)) {
+          sel.value = old;
+        } else if (currentEvent()) {
+          sel.value = currentEvent().eventId;
+        }
+      }
+    }
 
