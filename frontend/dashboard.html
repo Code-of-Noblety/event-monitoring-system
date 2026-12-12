@@ -454,7 +454,7 @@
         var secs = parseInt(s.autoRefresh, 10);
         if (secs > 0) {
           timer = setInterval(function () {
-            if (!document.hidden && typeof start === "function") start();
+            if (!document.hidden && typeof initialize === "function") initialize();
           }, secs * 1000);
         }
       }
@@ -526,7 +526,7 @@
         if (!btn || typeof start !== "function") return;
         btn.disabled = true;
         btn.textContent = "⟳ Loading...";
-        try { await start(); } finally {
+        try { await initialize(); } finally {
           btn.disabled = false;
           btn.textContent = "⟳ Refresh all data";
           updateInfo();
@@ -580,29 +580,6 @@
 
   <script>
     // ================= START =================
-    function eventLabel(ev) {
-      const text = formatDateRange(ev.startDate, ev.endDate)
-      return esc(ev.name) + (text ? " (" + text + ")" : "");
-    }
-
-    function fillEventSelects() {
-        var ids = ["reg-event"];
-        for (var k = 0; k < ids.length; k++) {
-          var sel = $(ids[k]);
-          var old = sel.value;
-          var html = "";
-
-          for (var i = 0; i < events.length; i++) {
-            html += '<option value="' + events[i].eventId + '">' + eventLabel(events[i]) + '</option>';
-          }
-          sel.innerHTML = html;
-          if (old && findEvent(old)) {
-            sel.value = old;
-          } else if (currentEvent()) {
-            sel.value = currentEvent().eventId;
-          }
-        }
-      }
     
     function logout() {
       fetch('/logout', {method: "POST"}).then(response => {
@@ -612,7 +589,7 @@
       })
     }
     
-    async function start() {
+    async function initialize() {
       await loadEvents();
       fillEventSelects();
       await loadStudents();
@@ -640,7 +617,7 @@
       btn.textContent = "⟳ Loading...";
 
       try {
-        await start();
+        await initialize();
       } finally {
         btn.disabled = false;
         btn.textContent = "⟳ Refresh";
@@ -648,7 +625,7 @@
     }
     
     addScannerToPage();
-    start()
+    initialize()
     getUsername()
   </script>
 </body>

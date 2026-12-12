@@ -303,7 +303,7 @@ button {
   background: #2563eb;
   color: white;
   font-weight: bold;
-  padding: 0 24px;
+  padding: 3px 24px;
   border-radius: 10px;
 }
 
@@ -501,6 +501,16 @@ table {
   border-collapse: collapse;
 }
 
+/* Allow table scrolling on small screens */
+
+.card:has(table) {
+  overflow-x: auto;
+}
+
+table {
+  min-width: 1280px;
+}
+
 th {
   text-align: left;
   font-size: 13px;
@@ -683,16 +693,6 @@ td {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-  }
-
-  /* Allow table scrolling on small screens */
-
-  .card:has(table) {
-    overflow-x: auto;
-  }
-
-  table {
-    min-width: 650px;
   }
 }
 

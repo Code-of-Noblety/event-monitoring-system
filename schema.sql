@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS `events` (
   `event_id` int NOT NULL AUTO_INCREMENT,
   `admin_id` int NOT NULL,
   `name` varchar(200) NOT NULL UNIQUE,
-  `description` varchar(200) DEFAULT NULL UNIQUE,
+  `description` varchar(200) DEFAULT NULL,
   `start_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `end_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `venue` varchar(200) DEFAULT NULL,

@@ -360,6 +360,7 @@ async function refreshRegistrations() {
   btn.textContent = "⟳ Loading...";
 
   try {
+    await loadEvents();
     await loadRegistrations();
   } finally {
     btn.disabled = false;
